@@ -60,10 +60,12 @@ def startDownload(url, title):
 
 
 def downloadFinished(job):
+	print("[M3UIPTV][Downloader] Finished: %s" % os.path.join(job.folder, job.filename))
 	Notifications.AddPopup(_("Download finished:\n%s") % job.filename, MessageBox.TYPE_INFO, 10, "M3UIPTVDownload")
 
 
 def downloadFailed(job, task, problems):
+	print("[M3UIPTV][Downloader] Failed: %s: %s" % (job.title, problems[0].getErrorMessage(task)))
 	Notifications.AddPopup(_("Download failed:\n%s\n%s") % (job.title, problems[0].getErrorMessage(task)), MessageBox.TYPE_ERROR, 15, "M3UIPTVDownload")
 	return False
 
@@ -85,6 +87,7 @@ class DownloadTask(PythonTask):
 	def work(self):
 		# Runs in a thread. Returns None on success or an error message.
 		url, headers = splitHeaders(self.url)
+		print("[M3UIPTV][Downloader] Start: %s: %s" % (self.job.title, url))
 		partPath = None
 		try:
 			with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as response:
@@ -96,6 +99,7 @@ class DownloadTask(PythonTask):
 				if size and size > stat.f_bavail * stat.f_frsize:
 					return _("Not enough free space in %s.") % self.job.folder
 				path = self.uniquePath(os.path.join(self.job.folder, safeFilename(self.job.title)), ext)
+				print("[M3UIPTV][Downloader] Response: %s %s, type %s, size %s, saving to %s" % (response.status, response.geturl(), response.headers.get_content_type(), size or "unknown", path))
 				partPath = path + ".part"
 				done = 0
 				with open(partPath, "wb") as f:
