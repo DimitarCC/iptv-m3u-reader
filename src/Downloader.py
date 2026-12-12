@@ -113,6 +113,9 @@ class DownloadTask(PythonTask):
 			if size and done < size:
 				os.remove(partPath)
 				return _("The download was incomplete.")
+			if not done:
+				os.remove(partPath)
+				return _("The server sent no data.")
 			os.rename(partPath, path)
 			self.job.filename = os.path.basename(path)
 		except Exception as e:
