@@ -22,6 +22,7 @@ from .VODProvider import VODProvider
 from .IPTVProviders import providers, processService as processIPTVService
 from .WebManager import startWebManager
 from .VodPager import VodPager, EagerPager
+from .Downloader import confirmDownload
 from .IPTVCatchupPlayer import injectCatchupInEPG, injectCatchupInInfoBar, ServiceRestorer
 from .epgimport_helper import overwriteEPGImportEPGSourceInit
 from .Variables import SERVICEAPP_AVAILABLE, PROVIDER_FOLDER, USER_IPTV_PROVIDERS_FILE, USER_IPTV_PROVIDER_SUBSTITUTIONS_FILE, CATCHUP_DEFAULT, CATCHUP_APPEND, CATCHUP_SHIFT, CATCHUP_XTREME, CATCHUP_XTREME_60, CATCHUP_STALKER, CATCHUP_FLUSSONIC, CATCHUP_VOD, REQUEST_USER_AGENT, USER_IPTV_MOVIE_CATEGORIES_FILE
@@ -1144,7 +1145,7 @@ class M3UIPTVVoDSeries(Screen, StatusIcon):
 		self["key_red"] = StaticText(_("Cancel"))
 		self["key_green"] = StaticText(_("Search"))
 		self["key_yellow"] = StaticText()
-		# self["key_blue"] = StaticText()
+		self["key_blue"] = StaticText()
 
 		self["actions"] = ActionMap(["M3UIPTVConfigActions", "M3UIPTVPlayActions"],
 			{
@@ -1152,7 +1153,7 @@ class M3UIPTVVoDSeries(Screen, StatusIcon):
 				"save": self.keySearch,  # KEY_GREEN
 				"ok": self.keySelect,
 				"yellow": self.mdb,
-				# "blue": self.blue,
+				"blue": self.keyDownload,
 				"play": self.key_play,
 				"menu": self.closeRecursive,
 			}, -1)  # noqa: E123
@@ -1432,6 +1433,7 @@ class M3UIPTVVoDSeries(Screen, StatusIcon):
 			self["description"].text = _("Press OK to select a series")
 			self["list"].setList(self.pagerRows())
 		self["key_yellow"].text = self.mdbText()
+		self["key_blue"].text = _("Download") if self.mode == self.MODE_EPISODE and self.episodes else ""
 
 	def pagerRows(self):
 		rows = [self.insertIcon(x) for x in self.pager.items]
@@ -1450,11 +1452,19 @@ class M3UIPTVVoDSeries(Screen, StatusIcon):
 		url, series, _has_series = self.getEpisodeSeries(current)
 		return eServiceReference("%s:0:1:%x:1009:1:CCCC0000:0:0:0:%s:%s" % (config.plugins.m3uiptv.vod_play_system.value, int(current[6]) + (10000 * series), url.replace(":", "%3a"), current[1]))
 
-	def getPlayRef(self, current):
+	def getPlayUrl(self, current):
 		url, series, has_series = self.getEpisodeSeries(current)
 		if has_series:
 			url = current[4].getVoDPlayUrl(url, series=series)
+		return url, series
+
+	def getPlayRef(self, current):
+		url, series = self.getPlayUrl(current)
 		return eServiceReference("%s:0:1:%x:1009:1:CCCC0000:0:0:0:%s:%s" % (config.plugins.m3uiptv.vod_play_system.value, int(current[6]) + (10000 * series), url.replace(":", "%3a"), current[1]))
+
+	def keyDownload(self):
+		if self.mode == self.MODE_EPISODE and (current := self["list"].getCurrent()):
+			confirmDownload(self.session, lambda current=current: self.getPlayUrl(current)[0], "%s - %s" % (self.seriesName, current[1]))
 
 	def playMovie(self):
 		if current := self["list"].getCurrent():
@@ -1557,7 +1567,7 @@ class M3UIPTVVoDMovies(Screen, StatusIcon):
 		self["key_red"] = StaticText(_("Cancel"))
 		self["key_green"] = StaticText(_("Search"))
 		self["key_yellow"] = StaticText()
-		# self["key_blue"] = StaticText()
+		self["key_blue"] = StaticText()
 
 		self["actions"] = ActionMap(["M3UIPTVConfigActions", "M3UIPTVPlayActions"],
 			{
@@ -1565,7 +1575,7 @@ class M3UIPTVVoDMovies(Screen, StatusIcon):
 				"save": self.keySearch,  # KEY_GREEN
 				"ok": self.keySelect,
 				"yellow": self.mdb,
-				# "blue": self.blue,
+				"blue": self.keyDownload,
 				"play": self.key_play,
 				"menu": self.closeRecursive,
 			}, -1)  # noqa: E123
@@ -1815,6 +1825,7 @@ class M3UIPTVVoDMovies(Screen, StatusIcon):
 			self["description"].text = _("Press OK to play selected movie")
 			self["list"].setList(self.pagerRows())
 		self["key_yellow"].text = self.mdbText()
+		self["key_blue"].text = _("Download") if self.mode in (self.MODE_MOVIE, self.MODE_SEARCH) and self.pager.items else ""
 
 	def pagerRows(self):
 		rows = [self.insertIcon((movie, movie.name)) for movie in self.pager.items]
@@ -1826,8 +1837,11 @@ class M3UIPTVVoDMovies(Screen, StatusIcon):
 		but keeps the raw/unresolved url instead of resolving the real play URL via getVoDPlayUrl()."""
 		return eServiceReference("%s:0:1:%x:1009:1:CCCC0000:0:0:0:%s:%s" % (config.plugins.m3uiptv.vod_play_system.value, current[0].id, current[0].url.replace(":", "%3a"), current[0].name))
 
+	def getPlayUrl(self, current):
+		return current[0].providerObj.getVoDPlayUrl(current[0].url, current[0].id)
+
 	def getPlayRef(self, current):
-		url = current[0].providerObj.getVoDPlayUrl(current[0].url, current[0].id)
+		url = self.getPlayUrl(current)
 		return eServiceReference("%s:0:1:%x:1009:1:CCCC0000:0:0:0:%s:%s" % (config.plugins.m3uiptv.vod_play_system.value, current[0].id, url.replace(":", "%3a"), current[0].name))
 
 	def playMovie(self):
@@ -1842,6 +1856,10 @@ class M3UIPTVVoDMovies(Screen, StatusIcon):
 				resumeKey = self.getResumeKeyRef(current).toString()
 				ref = self.getPlayRef(current)
 				self.session.openWithCallback(self.buildList, VoDMoviePlayer, ref, slist=infobar.servicelist, lastservice=LastService, resumeKey=resumeKey)
+
+	def keyDownload(self):
+		if self.mode in (self.MODE_MOVIE, self.MODE_SEARCH) and (current := self["list"].getCurrent()) and current[0] is not None:
+			confirmDownload(self.session, lambda current=current: self.getPlayUrl(current), current[0].name)
 
 	def keyCancel(self):
 		lastmode, lastindex = self.popStack()
