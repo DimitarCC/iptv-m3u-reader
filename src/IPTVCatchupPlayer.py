@@ -20,7 +20,9 @@ from Tools import Notifications
 from Components.SystemInfo import BoxInfo
 from .IPTVProcessor import constructCatchUpUrl
 from .IPTVProviders import processService as processIPTVService
-from time import time
+from .Downloader import confirmDownload
+from .Variables import CATCHUP_XTREME_TEXT, CATCHUP_XTREME_TEXT_60
+from time import localtime, strftime, time
 import datetime
 import re
 
@@ -301,6 +303,22 @@ class CatchupPlayer(MoviePlayer):
 		self["SeekActions"].setEnabled(True)
 		if self.catchup_ref_type == 1:
 			self.__evServiceStart()
+
+	def instantRecord(self, serviceRef=None):
+		# Record downloads the whole event when the archive is a single Xtream .ts file.
+		if url := self.downloadUrl():
+			title = "%s - %s" % (self.event.getEventName(), strftime("%Y-%m-%d %H%M", localtime(self.start_orig)))
+			confirmDownload(self.session, lambda: url, title)
+		else:
+			MoviePlayer.instantRecord(self, serviceRef)
+
+	def downloadUrl(self):
+		match = re.search(r"catchuptype=(.*?)&", self.orig_sref)
+		if self.event and match and match.group(1) in (CATCHUP_XTREME_TEXT, CATCHUP_XTREME_TEXT_60):
+			url = constructCatchUpUrl(self.orig_sref, self.orig_url, self.start_orig, self.end_orig, self.duration)
+			if url.partition("#")[0].partition("?")[0].endswith(".ts"):
+				return url
+		return None
 
 	def setProgress(self, pos):
 		r = self.duration - pos
