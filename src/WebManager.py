@@ -948,7 +948,7 @@ function setFormValues(data) {
     } else if (data[name] !== undefined && data[name] !== null) {
       el.value = data[name];
     } else {
-      el.value = el.tagName === "SELECT" ? el.value : "";
+      el.value = el.tagName === "SELECT" ? el.value : el.defaultValue;
     }
   });
 }
