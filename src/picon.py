@@ -1,12 +1,14 @@
 from os import listdir, path, readlink, remove, symlink, makedirs as os_makedirs
-from requests import get, exceptions
+from requests import get
 from shutil import rmtree
-import threading
-from time import sleep
+from concurrent.futures import ThreadPoolExecutor
 
 from Components.config import config
 
 from .Variables import REQUEST_USER_AGENT
+
+MAX_PICON_WORKERS = 16
+DEFAULT_PICON_WORKERS = 8
 
 
 def getPiconPath():
@@ -31,7 +33,9 @@ class Fetcher():
 		self.provider = provider
 		self.pluginPiconDir = path.join(self.piconDir, "m3uiptv", self.provider.scheme)
 		self.downloaded = []
-		self.maxthreads = config.plugins.m3uiptv.picon_threads.value if self.provider.picon_threads == 0 else self.provider.picon_threads  # max simultaneous requests
+		self.maxthreads = self.provider.picon_threads or config.plugins.m3uiptv.picon_threads.value
+		if not 1 <= self.maxthreads <= MAX_PICON_WORKERS:  # legacy values were 50-1000
+			self.maxthreads = DEFAULT_PICON_WORKERS
 		print("[Fetcher] MAX PICON DOWNLOAD THREADS = %i" % self.maxthreads)
 
 	def downloadURL(self, url, success, fail=None):
@@ -39,36 +43,34 @@ class Fetcher():
 			db = self.provider.picon_database if self.provider.picon_gen_strategy == 0 else self.provider.picon_sref_database
 			file = db[url][0] + ".png"
 			if not path.exists(piconname := path.join(self.pluginPiconDir, file)):
-				response = get(url, timeout=2.50, headers={"User-Agent": REQUEST_USER_AGENT})
+				response = get(url, timeout=5, headers={"User-Agent": REQUEST_USER_AGENT})
 				response.raise_for_status()
-				content_type = response.headers.get('content-type')
-				if content_type and content_type.lower() != 'image/png':
+				content = response.content
+				# Servers often send a wrong or parametrised content-type, so check the PNG signature instead
+				if not content.startswith(b"\x89PNG"):
 					if callable(fail):
-						fail("Wrong content type: %s , Link: %s" % (content_type, url))
+						fail("Not a PNG image (content type: %s), Link: %s" % (response.headers.get("content-type"), url))
 					return
 				with open(piconname, "wb") as f:
-					f.write(response.content)
+					f.write(content)
 			success((url, file))
-		except exceptions.RequestException as error:
+		except Exception as error:
 			if callable(fail):
-				fail(error)
+				fail("%s, Link: %s" % (error, url))
 
 	def fetchall(self):
-		failed = []
-		if self.provider.picon_database or self.provider.picon_sref_database:
+		db = self.provider.picon_database if self.provider.picon_gen_strategy == 0 else self.provider.picon_sref_database
+		if db:
 			os_makedirs(self.pluginPiconDir, exist_ok=True)
-			threads = [threading.Thread(target=self.downloadURL, args=(url, self.success, self.failure)) for url in (self.provider.picon_database if self.provider.picon_gen_strategy == 0 else self.provider.picon_sref_database)]
-			for thread in threads:
-				while threading.active_count() > self.maxthreads:
-					sleep(1)
-				try:
-					thread.start()
-				except RuntimeError:
-					failed.append(thread)
-			for thread in threads:
-				if thread not in failed:
-					thread.join()
-			print("[Fetcher] all fetched")
+			urls = list(db)
+			print("[Fetcher] fetching %i picons" % len(urls))
+			with ThreadPoolExecutor(max_workers=self.maxthreads) as executor:
+				for future in [executor.submit(self.downloadURL, url, self.success, self.failure) for url in urls]:
+					try:
+						future.result()
+					except Exception as error:
+						print("[Fetcher] Error: %s" % error)
+			print("[Fetcher] all fetched: %i of %i succeeded" % (len(self.downloaded), len(urls)))
 
 	def success(self, file):
 		self.downloaded.append(file)
@@ -80,18 +82,21 @@ class Fetcher():
 		for url, file in self.downloaded:
 			filepath = path.join(self.pluginPiconDir, file)
 			for ch_name in (self.provider.picon_database[url] if self.provider.picon_gen_strategy == 0 else self.provider.picon_sref_database[url]):
-				softlinkpath = path.join(self.piconDir, ch_name + ".png")
-				svgpath = path.join(self.piconDir, ch_name + ".svg")
-				islink = path.islink(softlinkpath)
-				# isfile follows symbolic links so we need to check this is not a symbolic link first
-				# or if user.svg exists do not write symbolic link
-				if not islink and path.isfile(softlinkpath) or path.isfile(svgpath):
-					continue  # if a file exists here don't touch it, it is not ours
-				if islink:
-					if readlink(softlinkpath) == filepath:
-						continue
-					remove(softlinkpath)
-				symlink(filepath, softlinkpath)
+				try:
+					softlinkpath = path.join(self.piconDir, ch_name + ".png")
+					svgpath = path.join(self.piconDir, ch_name + ".svg")
+					islink = path.islink(softlinkpath)
+					# isfile follows symbolic links so we need to check this is not a symbolic link first
+					# or if user.svg exists do not write symbolic link
+					if not islink and path.isfile(softlinkpath) or path.isfile(svgpath):
+						continue  # if a file exists here don't touch it, it is not ours
+					if islink:
+						if readlink(softlinkpath) == filepath:
+							continue
+						remove(softlinkpath)
+					symlink(filepath, softlinkpath)
+				except OSError as error:
+					print("[Fetcher] Softlink error for %s: %s" % (ch_name, error))
 
 	def removeall(self):
 		if path.exists(self.piconDir):

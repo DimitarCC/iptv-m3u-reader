@@ -121,7 +121,14 @@ config.plugins.m3uiptv.webmanager_webif = ConfigYesNo(default=False)
 config.plugins.m3uiptv.inmenu = ConfigYesNo(default=True)
 config.plugins.m3uiptv.inextensions = ConfigYesNo(default=False)
 config.plugins.m3uiptv.display_poster = ConfigYesNo(default=True)
-config.plugins.m3uiptv.picon_threads = ConfigSelectionNumber(min=50, max=1000, stepwidth=50, default=100, wraparound=True)
+config.plugins.m3uiptv.picon_threads = ConfigSelectionNumber(min=1, max=16, stepwidth=1, default=8, wraparound=True)
+try:  # old saved values were 50-1000; ConfigSelectionNumber would silently turn those into 1
+	_saved_picon_threads = int(config.plugins.m3uiptv.picon_threads.saved_value)
+except (TypeError, ValueError, AttributeError):
+	_saved_picon_threads = None
+if _saved_picon_threads is not None and not 1 <= _saved_picon_threads <= 16:
+	config.plugins.m3uiptv.picon_threads.value = 8
+	config.plugins.m3uiptv.picon_threads.save()
 config.plugins.m3uiptv.bouquet_names_case = ConfigSelection(default=2, choices=[(0, _("Original case")), (1, _("lower case")), (2, _("UPPER case"))])
 choicelistcatchup = [(i, ngettext("%d second", "%d seconds", i) % i) for i in [1, 2, 3, 5, 7, 10, 15]]  # noqa: F821
 config.plugins.m3uiptv.catchup_eof_timeout = ConfigSelection(default=3, choices=choicelistcatchup)
@@ -2160,8 +2167,8 @@ class M3UIPTVProviderEdit(Setup):
 		self.catchup_type = ConfigSelection(default=providerObj.catchup_type, choices=catchup_type_choices)
 		self.epg_url = ConfigText(default=providerObj.epg_url, fixed_size=False)
 		self.picons = ConfigYesNo(default=providerObj.picons)
-		picon_thread_choices = [(0, _("off")), (1, _("No Threads"))] + [(i, str(i)) for i in list(range(50, 1000, 50))]
-		self.picon_threads = ConfigSelection(default=providerObj.picon_threads, choices=picon_thread_choices)
+		picon_thread_choices = [(0, _("Use global setting"))] + [(i, str(i)) for i in range(1, 17)]
+		self.picon_threads = ConfigSelection(default=providerObj.picon_threads if 0 <= providerObj.picon_threads <= 16 else 8, choices=picon_thread_choices)
 		self.create_bouquets_strategy = ConfigSelection(default=providerObj.create_bouquets_strategy, choices=[(0, _("Only bouquets for groups")), (1, _("Only bouquet for 'All Channels'")), (2, _("Bouquets for 'All Channels' and groups")), (3, _("Bouquet for provider and sub-bouquets for groups"))])
 		self.ch_order_strategy = ConfigSelection(default=providerObj.ch_order_strategy, choices=[(0, _("Use provider order")), (1, _("By channel number")), (2, _("Alphabetically"))])
 		self.auto_updates = ConfigYesNo(default=providerObj.auto_updates)
