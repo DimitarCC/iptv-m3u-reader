@@ -310,7 +310,9 @@ def readProviders():
 				providerObj.refresh_interval = int(provider.find("refresh_interval").text)
 				providerObj.username = provider.find("username").text
 				providerObj.password = provider.find("password").text
-				providerObj.catchup_type = int(provider.find("catchup_type").text) if provider.find("catchup_type") is not None and provider.find("catchup_type").text is not None else str(CATCHUP_DEFAULT)
+				providerObj.catchup_type = int(provider.find("catchup_type").text) if provider.find("catchup_type") is not None and provider.find("catchup_type").text is not None else CATCHUP_XTREME
+				if providerObj.catchup_type not in (CATCHUP_XTREME, CATCHUP_XTREME_60):
+					providerObj.catchup_type = CATCHUP_XTREME
 				providerObj.play_system = provider.find("system").text
 				providerObj.play_system_catchup = provider.find("system_catchup").text if provider.find("system_catchup") is not None and provider.find("system_catchup").text is not None else providerObj.play_system
 				providerObj.create_epg = provider.find("epg") is not None and provider.find("epg").text == "on"
@@ -2162,9 +2164,9 @@ class M3UIPTVProviderEdit(Setup):
 			catchup_play_system_choices.append(("5002", "Exteplayer3"))
 		self.play_system_catchup = ConfigSelection(default=providerObj.play_system_catchup, choices=catchup_play_system_choices)
 		catchup_type_choices = [(CATCHUP_DEFAULT, _("Standard")), (CATCHUP_APPEND, _("Append")), (CATCHUP_SHIFT, _("Shift")), (CATCHUP_XTREME, _("Xtream Codes")), (CATCHUP_XTREME_60, _("Xtream Codes 60")), (CATCHUP_STALKER, _("Stalker")), (CATCHUP_FLUSSONIC, _("Flussonic")), (CATCHUP_VOD, _("VoD"))]
-		if self.type.value == "Xtreeme":
-			catchup_type_choices = [(CATCHUP_XTREME, _("Xtream Codes")), (CATCHUP_XTREME_60, _("Xtream Codes 60"))]
 		self.catchup_type = ConfigSelection(default=providerObj.catchup_type, choices=catchup_type_choices)
+		xc_catchup_type_choices = [(CATCHUP_XTREME, _("Xtream Codes")), (CATCHUP_XTREME_60, _("Xtream Codes 60"))]
+		self.catchup_type_xc = ConfigSelection(default=providerObj.catchup_type if providerObj.catchup_type == CATCHUP_XTREME_60 else CATCHUP_XTREME, choices=xc_catchup_type_choices)
 		self.epg_url = ConfigText(default=providerObj.epg_url, fixed_size=False)
 		self.picons = ConfigYesNo(default=providerObj.picons)
 		picon_thread_choices = [(0, _("Use global setting"))] + [(i, str(i)) for i in range(1, 17)]
@@ -2233,7 +2235,7 @@ class M3UIPTVProviderEdit(Setup):
 			if self.type.value in ("Xtreeme", "Stalker"):
 				configlist.append((_("Stream output format"), self.output_format, _("The format used to deliver the streams. Can be TS or HLS.\nNOTE: Setting playback system to DVB will make it impossible to use HLS as output format.")))
 			if self.type.value in ("Xtreeme", "M3U"):
-				configlist.append((_("Catchup Type"), self.catchup_type, _("The catchup API used.")))
+				configlist.append((_("Catchup Type"), self.catchup_type_xc if self.type.value == "Xtreeme" else self.catchup_type, _("The catchup API used.")))
 			if self.type.value == "M3U":
 				configlist.append((_("Enable Media Library"), self.has_media_library, _("Specify whether a media library is available on a separate URL.")))
 				if self.has_media_library.value:
@@ -2320,7 +2322,7 @@ class M3UIPTVProviderEdit(Setup):
 			providerObj.custom_user_agent = self.custom_user_agent.value
 			providerObj.ch_order_strategy = self.ch_order_strategy.value
 			if self.type.value in ("Xtreeme", "M3U"):
-				providerObj.catchup_type = self.catchup_type.value
+				providerObj.catchup_type = self.catchup_type_xc.value if self.type.value == "Xtreeme" else self.catchup_type.value
 			if self.type.value == "M3U":
 				providerObj.refresh_interval = self.refresh_interval.value
 				providerObj.static_urls = self.staticurl.value
