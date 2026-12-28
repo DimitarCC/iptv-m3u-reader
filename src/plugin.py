@@ -24,7 +24,7 @@ from .WebManager import startWebManager
 from .VodPager import VodPager, EagerPager
 from .IPTVCatchupPlayer import injectCatchupInEPG, injectCatchupInInfoBar, ServiceRestorer
 from .epgimport_helper import overwriteEPGImportEPGSourceInit
-from .Variables import SERVICEAPP_AVAILABLE, EXTEPLAYER3_AVAILABLE, PLAYER_4097,PROVIDER_FOLDER, USER_IPTV_PROVIDERS_FILE, USER_IPTV_PROVIDER_SUBSTITUTIONS_FILE, CATCHUP_DEFAULT, CATCHUP_APPEND, CATCHUP_SHIFT, CATCHUP_XTREME, CATCHUP_XTREME_60, CATCHUP_STALKER, CATCHUP_FLUSSONIC, CATCHUP_VOD, REQUEST_USER_AGENT, USER_IPTV_MOVIE_CATEGORIES_FILE
+from .Variables import SERVICEAPP_AVAILABLE, EXTEPLAYER3_AVAILABLE, PLAYER_4097, PLAYER_5002, PROVIDER_FOLDER, USER_IPTV_PROVIDERS_FILE, USER_IPTV_PROVIDER_SUBSTITUTIONS_FILE, CATCHUP_DEFAULT, CATCHUP_APPEND, CATCHUP_SHIFT, CATCHUP_XTREME, CATCHUP_XTREME_60, CATCHUP_STALKER, CATCHUP_FLUSSONIC, CATCHUP_VOD, REQUEST_USER_AGENT, USER_IPTV_MOVIE_CATEGORIES_FILE
 from Screens.Screen import Screen, ScreenSummary
 from Screens.InfoBar import InfoBar, MoviePlayer
 from Screens.InfoBarGenerics import streamrelay
@@ -139,7 +139,7 @@ harddiskmanager.on_partition_list_change.append(__onPartitionChange)  # to updat
 reactor.callLater(60, __onPartitionChange)
 vod_play_system_choices = [("4097", PLAYER_4097)]
 if EXTEPLAYER3_AVAILABLE:
-	vod_play_system_choices.append(("5002", "Exteplayer3"))
+	vod_play_system_choices.append(("5002", PLAYER_5002))
 config.plugins.m3uiptv.vod_play_system = ConfigSelection(default="4097", choices=vod_play_system_choices)
 
 # for AutoScheduleTimer
@@ -2160,11 +2160,11 @@ class M3UIPTVProviderEdit(Setup):
 		self.epg_time_offset = ConfigSelection(default=providerObj.epg_time_offset, choices=epg_offset_choices)
 		play_system_choices = [("1", "DVB"), ("4097", PLAYER_4097)]
 		if EXTEPLAYER3_AVAILABLE:
-			play_system_choices.append(("5002", "Exteplayer3"))
+			play_system_choices.append(("5002", PLAYER_5002))
 		self.play_system = ConfigSelection(default=providerObj.play_system, choices=play_system_choices)
 		catchup_play_system_choices = [("1", "DVB"), ("4097", PLAYER_4097)]
 		if EXTEPLAYER3_AVAILABLE:
-			catchup_play_system_choices.append(("5002", "Exteplayer3"))
+			catchup_play_system_choices.append(("5002", PLAYER_5002))
 		self.play_system_catchup = ConfigSelection(default=providerObj.play_system_catchup, choices=catchup_play_system_choices)
 		catchup_type_choices = [(CATCHUP_DEFAULT, _("Standard")), (CATCHUP_APPEND, _("Append")), (CATCHUP_SHIFT, _("Shift")), (CATCHUP_XTREME, _("Xtream Codes")), (CATCHUP_XTREME_60, _("Xtream Codes 60")), (CATCHUP_STALKER, _("Stalker")), (CATCHUP_FLUSSONIC, _("Flussonic")), (CATCHUP_VOD, _("VoD"))]
 		self.catchup_type = ConfigSelection(default=providerObj.catchup_type, choices=catchup_type_choices)

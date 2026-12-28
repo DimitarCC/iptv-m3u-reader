@@ -25,10 +25,13 @@ USER_AGENTS = {"android": "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (K
 REQUEST_USER_AGENT = USER_AGENTS["windows"]
 
 SERVICEAPP_AVAILABLE = isPluginInstalled("ServiceApp")
-# Exteplayer3 options are always offered on OpenViX, elsewhere only when ServiceApp is installed
-EXTEPLAYER3_AVAILABLE = SERVICEAPP_AVAILABLE or BoxInfo.getItem("distro") == "openvix"
+# 5002 is offered when something can play it: the ServiceApp plugin, or the built-in serviceext3 (FFPlayer), for which
+# enigma2 sets "Ext3Service" only when its player is installed and ServiceApp does not take its place
+EXTEPLAYER3_AVAILABLE = SERVICEAPP_AVAILABLE or bool(BoxInfo.getItem("Ext3Service"))
 HISILICON_4097 = BoxInfo.getItem("mediaservice") == "servicehisilicon" and not BoxInfo.getItem("FFPlayerFor4097")
 PLAYER_4097 = "FFPlayer" if BoxInfo.getItem("FFPlayerFor4097") else "HiSilicon" if HISILICON_4097 else "GStreamer"
+# name of the 5002 player: images with the built-in FFPlayer play 5002 with it instead of Exteplayer3
+PLAYER_5002 = "FFPlayer" if BoxInfo.getItem("Ext3Service") else "Exteplayer3"
 
 # CatchUp types
 CATCHUP_DEFAULT = 1

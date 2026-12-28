@@ -20,7 +20,7 @@ from .XtreemProvider import XtreemProvider
 from .StalkerProvider import StalkerProvider
 from .TVHeadendProvider import TVHeadendProvider
 from .VODProvider import VODProvider
-from .Variables import PROVIDER_FOLDER, USER_IPTV_PROVIDER_SUBSTITUTIONS_FILE, CATCHUP_DEFAULT, CATCHUP_APPEND, CATCHUP_SHIFT, CATCHUP_XTREME, CATCHUP_XTREME_60, CATCHUP_STALKER, CATCHUP_FLUSSONIC, CATCHUP_VOD
+from .Variables import PROVIDER_FOLDER, USER_IPTV_PROVIDER_SUBSTITUTIONS_FILE, CATCHUP_DEFAULT, CATCHUP_APPEND, CATCHUP_SHIFT, CATCHUP_XTREME, CATCHUP_XTREME_60, CATCHUP_STALKER, CATCHUP_FLUSSONIC, CATCHUP_VOD, PLAYER_5002
 
 PROVIDER_TYPES = ("M3U", "Xtreeme", "Stalker", "TVH", "VOD")
 
@@ -524,7 +524,7 @@ class IndexResource(resource.Resource):
 		if not checkAuth(request):
 			return requireAuth(request)
 		request.setHeader(b"Content-Type", b"text/html; charset=utf-8")
-		return WEB_UI_HTML.encode("utf-8")
+		return WEB_UI_HTML.replace("Exteplayer3", PLAYER_5002).encode("utf-8")
 
 
 class WebManagerRoot(resource.Resource):
