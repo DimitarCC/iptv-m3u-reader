@@ -20,7 +20,7 @@ from .XtreemProvider import XtreemProvider
 from .StalkerProvider import StalkerProvider
 from .TVHeadendProvider import TVHeadendProvider
 from .VODProvider import VODProvider
-from .Variables import PROVIDER_FOLDER, USER_IPTV_PROVIDER_SUBSTITUTIONS_FILE, CATCHUP_DEFAULT, CATCHUP_APPEND, CATCHUP_SHIFT, CATCHUP_XTREME, CATCHUP_XTREME_60, CATCHUP_STALKER, CATCHUP_FLUSSONIC, CATCHUP_VOD, PLAYER_5002
+from .Variables import PROVIDER_FOLDER, USER_IPTV_PROVIDER_SUBSTITUTIONS_FILE, CATCHUP_DEFAULT, CATCHUP_APPEND, CATCHUP_SHIFT, CATCHUP_XTREME, CATCHUP_XTREME_60, CATCHUP_STALKER, CATCHUP_FLUSSONIC, CATCHUP_VOD, PLAYER_5002, USER_AGENTS, USER_AGENT_LIST
 
 PROVIDER_TYPES = ("M3U", "Xtreeme", "Stalker", "TVH", "VOD")
 
@@ -205,7 +205,9 @@ def applyProviderData(providerObj, data, is_edit):
 		providerObj.use_provider_tsid = bool(data.get("use_provider_tsid", providerObj.use_provider_tsid))
 		providerObj.user_provider_ch_num = bool(data.get("user_provider_ch_num", providerObj.user_provider_ch_num))
 		providerObj.provider_tsid_search_criteria = data.get("provider_tsid_search_criteria", providerObj.provider_tsid_search_criteria)
-		providerObj.custom_user_agent = data.get("custom_user_agent", providerObj.custom_user_agent)
+		custom_user_agent = data.get("custom_user_agent", providerObj.custom_user_agent)
+		if custom_user_agent == "off" or custom_user_agent in USER_AGENTS:  # an unknown key would break bouquet generation
+			providerObj.custom_user_agent = custom_user_agent
 		providerObj.ch_order_strategy = int(data.get("ch_order_strategy", providerObj.ch_order_strategy))
 
 		if ptype in ("Xtreeme", "M3U"):
@@ -524,7 +526,8 @@ class IndexResource(resource.Resource):
 		if not checkAuth(request):
 			return requireAuth(request)
 		request.setHeader(b"Content-Type", b"text/html; charset=utf-8")
-		return WEB_UI_HTML.replace("Exteplayer3", PLAYER_5002).encode("utf-8")
+		user_agent_options = "".join('<option value="%s">%s</option>' % (escape(key), escape(name)) for key, name, user_agent in USER_AGENT_LIST)
+		return WEB_UI_HTML.replace("Exteplayer3", PLAYER_5002).replace("<!--USER_AGENT_OPTIONS-->", user_agent_options).encode("utf-8")
 
 
 class WebManagerRoot(resource.Resource):
@@ -802,6 +805,13 @@ WEB_UI_HTML = """<!doctype html>
               <option value="5002">Exteplayer3</option>
             </select>
           </div>
+        </div>
+        <div class="field">
+          <label>Custom User-Agent</label>
+          <select name="custom_user_agent">
+            <option value="off">Off</option>
+            <!--USER_AGENT_OPTIONS-->
+          </select>
         </div>
         <div class="row">
           <div class="field" id="fOutputFormatWrap">

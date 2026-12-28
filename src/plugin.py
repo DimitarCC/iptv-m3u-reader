@@ -24,7 +24,7 @@ from .WebManager import startWebManager
 from .VodPager import VodPager, EagerPager
 from .IPTVCatchupPlayer import injectCatchupInEPG, injectCatchupInInfoBar, ServiceRestorer
 from .epgimport_helper import overwriteEPGImportEPGSourceInit
-from .Variables import SERVICEAPP_AVAILABLE, EXTEPLAYER3_AVAILABLE, PLAYER_4097, PLAYER_5002, PROVIDER_FOLDER, USER_IPTV_PROVIDERS_FILE, USER_IPTV_PROVIDER_SUBSTITUTIONS_FILE, CATCHUP_DEFAULT, CATCHUP_APPEND, CATCHUP_SHIFT, CATCHUP_XTREME, CATCHUP_XTREME_60, CATCHUP_STALKER, CATCHUP_FLUSSONIC, CATCHUP_VOD, REQUEST_USER_AGENT, USER_IPTV_MOVIE_CATEGORIES_FILE
+from .Variables import SERVICEAPP_AVAILABLE, EXTEPLAYER3_AVAILABLE, PLAYER_4097, PLAYER_5002, PROVIDER_FOLDER, USER_IPTV_PROVIDERS_FILE, USER_IPTV_PROVIDER_SUBSTITUTIONS_FILE, CATCHUP_DEFAULT, CATCHUP_APPEND, CATCHUP_SHIFT, CATCHUP_XTREME, CATCHUP_XTREME_60, CATCHUP_STALKER, CATCHUP_FLUSSONIC, CATCHUP_VOD, REQUEST_USER_AGENT, USER_AGENT_LIST, USER_IPTV_MOVIE_CATEGORIES_FILE
 from Screens.Screen import Screen, ScreenSummary
 from Screens.InfoBar import InfoBar, MoviePlayer
 from Screens.InfoBarGenerics import streamrelay
@@ -2154,7 +2154,7 @@ class M3UIPTVProviderEdit(Setup):
 		self.provider_tsid_search_criteria = ConfigText(default=providerObj.provider_tsid_search_criteria, fixed_size=False)
 		self.picon_gen_strategy = ConfigSelection(default=providerObj.picon_gen_strategy, choices=[(0, _("Picons by name (SNP)")), (1, _("Picons by service reference (SRP)"))])
 		self.epg_match_strategy = ConfigSelection(default=providerObj.epg_match_strategy, choices=[(0, _("By tvg-id")), (1, _("By channel name"))])
-		self.custom_user_agent = ConfigSelection(default=providerObj.custom_user_agent, choices=[("off", _("off")), ("android", "Android 15"), ("ios", "IOS 17"), ("windows", "Windows 11 (Edge)"), ("vlc", "VLC 3.0.18")])
+		self.custom_user_agent = ConfigSelection(default=providerObj.custom_user_agent, choices=[("off", _("off"))] + [(key, name) for key, name, user_agent in USER_AGENT_LIST])
 		self.output_format = ConfigSelection(default=providerObj.output_format, choices=[("ts", _("Transport stream (TS)")), ("m3u8", _("HLS (M3U8)"))])
 		epg_offset_choices = [(i, ngettext("%d hour", "%d hours", i) % i) for i in list(range(-12, 12))]  # noqa: F821
 		self.epg_time_offset = ConfigSelection(default=providerObj.epg_time_offset, choices=epg_offset_choices)
