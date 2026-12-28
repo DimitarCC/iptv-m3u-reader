@@ -8,11 +8,47 @@ from time import time
 from twisted.internet import threads
 import urllib
 import re
+import json
 from .IPTVProcessor import IPTVProcessor
 from .XtreemProvider import XtreemProvider
-from .Variables import CATCHUP_DEFAULT, CATCHUP_TYPES, USER_AGENTS
+from .Variables import CATCHUP_DEFAULT, CATCHUP_TYPES
 
 db = eDVBDB.getInstance()
+
+# lower case names used by the different playlist flavours
+HTTP_HEADER_NAMES = {"user-agent": "User-Agent", "http-user-agent": "User-Agent", "referer": "Referer", "referrer": "Referer", "http-referer": "Referer", "http-referrer": "Referer"}
+
+
+def addHeader(headers, name, value):
+	name = HTTP_HEADER_NAMES.get(name.strip().lower())
+	value = str(value).strip()
+	if name and value:
+		headers[name] = value
+
+
+def parseHeaderLine(line, headers):
+	# reads User-Agent and Referer from the lines that describe a playlist entry
+	if line.startswith("#EXTINF"):
+		for name, value in re.findall(r"([\w-]+)=\"(.*?)\"", line):
+			addHeader(headers, name, value)
+	elif line.startswith("#EXTVLCOPT:"):
+		name, _sep, value = line[11:].partition("=")
+		addHeader(headers, name, value.strip().strip('"'))
+	elif line.startswith("#EXTHTTP:"):
+		try:
+			for name, value in json.loads(line[9:]).items():
+				addHeader(headers, name, value)
+		except (ValueError, AttributeError):
+			print("[M3UIPTV] [M3U] Invalid #EXTHTTP line: " + line)
+
+
+def splitUrlHeaders(url, headers):
+	# reads the headers of the "url|User-Agent=...&Referer=..." notation and returns the bare URL
+	url, _sep, options = url.partition("|")
+	for option in options.split("&"):
+		name, _sep, value = option.partition("=")
+		addHeader(headers, name, urllib.parse.unquote(value))
+	return url
 
 
 class M3UProvider(IPTVProcessor):
@@ -137,6 +173,8 @@ class M3UProvider(IPTVProcessor):
 				ch_name = line.split(",")[-1].strip()
 				sid = match.group(1).replace(":", "%3a") if match else ch_name.replace(":", "%3a").replace("&", "and")
 				url = ""
+				headers = {}
+				parseHeaderLine(line, headers)
 				match = re.search(r"tvg-rec=\"(\d+)\"", line, re.IGNORECASE)
 				if not match:
 					match = re.search(r"catchup-days=\"(\d+)\"", line, re.IGNORECASE)
@@ -162,12 +200,15 @@ class M3UProvider(IPTVProcessor):
 					while not found_url:
 						if len(playlist_splitted) > next_line_nr:
 							next_line = playlist_splitted[next_line_nr].strip()
+							if next_line.startswith("#EXTINF:"):  # this entry has no URL, the one found next belongs to that line
+								headers = {}
+							parseHeaderLine(next_line, headers)
 							if next_line.startswith("#EXTGRP:") and curr_group is None:  # only if no group was found in #EXTINF: group-title
 								curr_group = next_line[8:].strip()
 								if curr_group not in groups and self.create_bouquets_strategy != 1:
 									groups[curr_group] = []
 							if next_line.startswith(("http://", "https://", "rtsp://", "rtmp://", "YT-DLP://", "YT://")):
-								url = next_line.replace(":", "%3a").replace("{lutc}", str(int(time())))
+								url = splitUrlHeaders(next_line, headers).replace(":", "%3a").replace("{lutc}", str(int(time())))
 								url = self.constructCatchupSuffix(captchup_days if captchup_days else global_tvg_rec, url, CATCHUP_TYPES[self.catchup_type], catchupreftype)
 								captchup_days = ""
 								found_url = True
@@ -219,7 +260,7 @@ class M3UProvider(IPTVProcessor):
 				else:
 					stype = get_resolution_from_name(ch_name)
 
-				sref = self.generateChannelReference(stype, tsid, url.replace(":", "%3a").replace("{lutc}", str(int(time()))), ch_name, sreftype)
+				sref = self.generateChannelReference(stype, tsid, url.replace(":", "%3a").replace("{lutc}", str(int(time()))), ch_name, sreftype, headers)
 				if self.create_bouquets_strategy != 1:
 					if curr_group:
 						groups[curr_group].append((sref, epg_id if self.epg_match_strategy == 0 else ch_name, ch_name, tsid))
@@ -409,6 +450,7 @@ class M3UProvider(IPTVProcessor):
 
 			findurl = False
 			catchup_source = ""
+			headers = {}
 			for line in playlist.splitlines():
 				line = line.strip()  # just in case there is surrounding white space present
 				if line.startswith("#EXTINF"):
@@ -418,18 +460,23 @@ class M3UProvider(IPTVProcessor):
 						catchup_source = match.group(1)
 					else:
 						catchup_source = ""
-					if event and catchup_source and findurl:
-						nref_new = origRef + ":" + catchup_source.replace(":", "%3a")
-						break
+					headers = {}
+					parseHeaderLine(line, headers)
+				elif findurl and line.startswith(("#EXTVLCOPT:", "#EXTHTTP:")):
+					parseHeaderLine(line, headers)
 				elif findurl and line.startswith(("http://", "https://", "rtsp://", "rtmp://")):
+					line = splitUrlHeaders(line, headers)
+					if event and catchup_source:
+						catchup_source = splitUrlHeaders(catchup_source, headers)
+						nref_new = origRef + ":" + self.addHttpHeaders(catchup_source.replace(":", "%3a"), headers)
+						break
 					match = re.search(r"catchupdays=(\d.*?)", iptvinfodata)
 					catchup_days = ""
 					if match:
 						catchup_days = match.group(1)
 					iptv_url = line.replace(":", "%3a").replace("{lutc}", str(int(time())))
 					iptv_url = self.constructCatchupSuffix(catchup_days, iptv_url, CATCHUP_TYPES[self.catchup_type])
-					if self.custom_user_agent != "off":
-						iptv_url += f"#User-Agent={USER_AGENTS[self.custom_user_agent]}"
+					iptv_url = self.addHttpHeaders(iptv_url, headers)
 					nref_new = origRef + ":" + iptv_url + ":" + orig_name + "•" + prov.iptv_service_provider
 					break
 			self.nnref = eServiceReference(nref_new)

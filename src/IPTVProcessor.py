@@ -96,6 +96,15 @@ def callInMainThread(f, *args):
 
 
 def constructCatchUpUrl(sref, url_play, stime, etime, duration):
+	# the HTTP headers after "#" must stay at the end of the URL, so build the catchup URL without them
+	url_play, separator, headers = url_play.partition("#")
+	sref_split = sref.split(":")
+	if len(sref_split) > 10:
+		sref_split[10] = sref_split[10].partition("#")[0]
+	return buildCatchUpUrl(":".join(sref_split), url_play, stime, etime, duration) + separator + headers
+
+
+def buildCatchUpUrl(sref, url_play, stime, etime, duration):
 	now = time()
 	catchup_type = None
 	match = re.search(r"catchuptype\=(.*?)[&]", sref)
@@ -115,14 +124,10 @@ def constructCatchUpUrl(sref, url_play, stime, etime, duration):
 		return url
 	elif catchup_type == CATCHUP_SHIFT_TEXT:
 		sref_split = sref.split(":")
-		url_split = sref_split[10:][0].split("#")
-		url = url_split[0]
-		url_addon = ""
-		if len(url_split) > 1:
-			url_addon = "#" + url_split[1]
+		url = sref_split[10:][0]
 		if "?" in url:
-			return f"{url}&utc={str(stime)}&lutc={str(int(now))}{url_addon}"
-		return f"{url}?utc={str(stime)}&lutc={str(int(now))}{url_addon}"
+			return f"{url}&utc={str(stime)}&lutc={str(int(now))}"
+		return f"{url}?utc={str(stime)}&lutc={str(int(now))}"
 	elif catchup_type == CATCHUP_XTREME_TEXT or catchup_type == CATCHUP_XTREME_TEXT_60:
 		if catchup_type == CATCHUP_XTREME_TEXT_60:
 			duration = duration // 60
@@ -544,14 +549,21 @@ class IPTVProcessor():
 		for f in self.onBouquetCreated:
 			f(self, error)
 
-	def generateChannelReference(self, type, tsid, url, name, stype=None):
+	def addHttpHeaders(self, url, headers=None):
+		# appends "#Name=value&Name=value" to the URL. Headers given by the playlist win over the provider's User-Agent
+		headers = dict(headers or {})
+		if self.custom_user_agent != "off":
+			headers.setdefault("User-Agent", USER_AGENTS[self.custom_user_agent])
+		if not headers:
+			return url
+		# ":" would end the service reference field and "&" would start the next header
+		return url + "#" + "&".join("%s=%s" % (key, value.replace("&", "%26").replace(":", "%3a")) for key, value in headers.items())
+
+	def generateChannelReference(self, type, tsid, url, name, stype=None, headers=None):
 		if stype and stype in ["5001", "5002"] and not EXTEPLAYER3_AVAILABLE:
 			stype = None
-		if self.custom_user_agent == "off":
-			return "%s:0:%s:%X:%X:1:CCCC0000:0:0:0:%s:%s•%s" % (stype or self.play_system, type, tsid, self.onid, url.replace(":", "%3a"), name, self.iptv_service_provider)
-		else:
-			user_agent = USER_AGENTS[self.custom_user_agent]
-			return "%s:0:%s:%X:%X:1:CCCC0000:0:0:0:%s#User-Agent=%s:%s•%s" % (stype or self.play_system, type, tsid, self.onid, url.replace(":", "%3a"), user_agent, name, self.iptv_service_provider)
+		url = self.addHttpHeaders(url.replace(":", "%3a"), headers)
+		return "%s:0:%s:%X:%X:1:CCCC0000:0:0:0:%s:%s•%s" % (stype or self.play_system, type, tsid, self.onid, url, name, self.iptv_service_provider)
 
 	def getEpgUrl(self):  # if not overridden in the subclass
 		return self.custom_xmltv_url if self.is_custom_xmltv and self.custom_xmltv_url else self.epg_url
