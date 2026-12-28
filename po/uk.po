@@ -1545,3 +1545,229 @@ msgstr[2] "%d хвилин"
 #: ../src/plugin.py:2545
 msgid "Enables a web interface for managing IPTV playlists/providers, part of the receiver's web interface at the address /m3uiptv/. Login is as set in the receiver's web interface."
 msgstr "Вмикає вебінтерфейс для керування IPTV-плейлистами/провайдерами як частину вебінтерфейсу ресивера за адресою /m3uiptv/. Вхід відбувається згідно з налаштуваннями вебінтерфейсу ресивера."
+
+#: ../src/WebTexts.py:11
+msgid "M3UIPTV Playlist Manager"
+msgstr "Менеджер плейлистів M3UIPTV"
+
+#: ../src/WebTexts.py:14
+msgid "Name"
+msgstr "Назва"
+
+#: ../src/WebTexts.py:15
+msgid "Type"
+msgstr "Тип"
+
+#: ../src/WebTexts.py:17
+msgid "* takes effect after a restart of the receiver's GUI."
+msgstr "* набуває чинності після перезапуску інтерфейсу ресивера."
+
+#: ../src/WebTexts.py:25
+msgid "Scheme (unique id)"
+msgstr "Схема (унікальний ідентифікатор)"
+
+#: ../src/WebTexts.py:26
+msgid "M3U options"
+msgstr "Параметри M3U"
+
+#: ../src/WebTexts.py:28
+msgid "Refresh interval (hours, -1=off, 0=on)"
+msgstr "Інтервал оновлення (години, -1=вимк., 0=увімк.)"
+
+#: ../src/WebTexts.py:29
+msgid "Filter (search criteria)"
+msgstr "Фільтр (критерії пошуку)"
+
+#: ../src/WebTexts.py:30
+msgid "Authentication"
+msgstr "Автентифікація"
+
+#: ../src/WebTexts.py:34
+msgid "Serial (optional)"
+msgstr "Серійний номер (необов'язково)"
+
+#: ../src/WebTexts.py:35
+msgid "Device ID 1 (optional)"
+msgstr "ID пристрою 1 (необов'язково)"
+
+#: ../src/WebTexts.py:36
+msgid "Device ID 2 (optional)"
+msgstr "ID пристрою 2 (необов'язково)"
+
+#: ../src/WebTexts.py:37
+msgid "Signature (optional)"
+msgstr "Підпис (необов'язково)"
+
+#: ../src/WebTexts.py:42
+msgid "Playback"
+msgstr "Відтворення"
+
+#: ../src/WebTexts.py:44
+msgid "Catchup playback system"
+msgstr "Система відтворення архіву"
+
+#: ../src/WebTexts.py:46
+msgid "Off"
+msgstr "Вимк."
+
+#: ../src/WebTexts.py:49
+msgid "Catchup type"
+msgstr "Тип архіву"
+
+#: ../src/WebTexts.py:54
+msgid "Picons & bouquets"
+msgstr "Пікони та букети"
+
+#: ../src/WebTexts.py:65
+msgid "Include in scheduled auto updates"
+msgstr "Включати до запланованих автооновлень"
+
+#: ../src/WebTexts.py:66
+msgid "Substitutions"
+msgstr "Заміни"
+
+#: ../src/WebTexts.py:67
+msgid "Override a channel's name, EPG id, service type, or catch-up type when the provider's own data is missing or wrong. Each override is one \"key:value\" line; the key is matched from the playlist by a regex (M3U) or is the provider's numeric stream/EPG id (Xtream Codes). See the README for details."
+msgstr "Замініть назву, EPG ID, тип сервісу або тип архіву каналу, якщо дані провайдера відсутні чи неправильні. Кожна заміна — це рядок \"key:value\"; ключ береться з плейлиста регулярним виразом (M3U) або є числовим ID потоку/EPG провайдера (Xtream Codes). Докладніше в README."
+
+#: ../src/WebTexts.py:69
+msgid "Generating bouquets…"
+msgstr "Створення букетів…"
+
+#: ../src/WebTexts.py:70
+msgid "Bouquets generated"
+msgstr "Букети створено"
+
+#: ../src/WebTexts.py:71
+msgid "Bouquet generation failed"
+msgstr "Помилка створення букетів"
+
+#: ../src/WebTexts.py:72
+#, python-format
+msgid "Providers: %s"
+msgstr "Провайдерів: %s"
+
+#: ../src/WebTexts.py:73
+msgid "No playlists yet. Click \"Add provider\" to create one."
+msgstr "Плейлистів ще немає. Натисніть \"Додати провайдера\", щоб створити."
+
+#: ../src/WebTexts.py:74
+msgid "Edit"
+msgstr "Редагувати"
+
+#: ../src/WebTexts.py:77
+msgid "Delete provider"
+msgstr "Видалити провайдера"
+
+#: ../src/WebTexts.py:78
+msgid "Request failed"
+msgstr "Помилка запиту"
+
+#: ../src/WebTexts.py:79
+#, python-format
+msgid "Remove the bouquets, EPG sources, picons and VoD data of \"%s\"? The provider itself is kept."
+msgstr "Видалити букети, джерела EPG, пікони та дані VoD провайдера \"%s\"? Сам провайдер залишиться."
+
+#: ../src/WebTexts.py:80
+#, python-format
+msgid "Edit provider: %s"
+msgstr "Редагувати провайдера: %s"
+
+#: ../src/WebTexts.py:81
+#, python-format
+msgid "Permanently remove provider \"%s\"?"
+msgstr "Видалити провайдера \"%s\" назавжди?"
+
+#: ../src/WebTexts.py:82
+msgid "Delete failed"
+msgstr "Помилка видалення"
+
+#: ../src/WebTexts.py:83
+msgid "Save failed"
+msgstr "Помилка збереження"
+
+#: ../src/WebTexts.py:84
+msgid "Channel name overrides"
+msgstr "Заміни назв каналів"
+
+#: ../src/WebTexts.py:85
+msgid "Value replaces the channel's display name."
+msgstr "Значення замінює відображувану назву каналу."
+
+#: ../src/WebTexts.py:86
+msgid "EPG id overrides"
+msgstr "Заміни EPG ID"
+
+#: ../src/WebTexts.py:87
+msgid "Value replaces the id used to match this channel's EPG data."
+msgstr "Значення замінює ID, за яким добираються дані EPG каналу."
+
+#: ../src/WebTexts.py:88
+msgid "Service type overrides"
+msgstr "Заміни типу сервісу"
+
+#: ../src/WebTexts.py:89
+msgid "Value is the Enigma2 playback system for this channel: 1 = DVB, 4097 = GStreamer/HiSilicon, 5002 = Exteplayer3."
+msgstr "Значення — система відтворення Enigma2 для каналу: 1 = DVB, 4097 = GStreamer/HiSilicon, 5002 = Exteplayer3."
+
+#: ../src/WebTexts.py:90
+msgid "Catch-up type overrides"
+msgstr "Заміни типу архіву"
+
+#: ../src/WebTexts.py:91
+msgid "Value is the playback system used for catch-up on this channel (M3U providers only), same values as above."
+msgstr "Значення — система відтворення архіву цього каналу (лише для M3U), значення ті самі, що вище."
+
+#: ../src/WebTexts.py:92
+#, python-format
+msgid "Substitutions: %s"
+msgstr "Заміни: %s"
+
+#: ../src/WebTexts.py:93
+msgid "Add rule"
+msgstr "Додати правило"
+
+#: ../src/WebTexts.py:94
+msgid "Match against"
+msgstr "Зіставляти з"
+
+#: ../src/WebTexts.py:95
+msgid "Resolved stream URL"
+msgstr "Кінцевий URL потоку"
+
+#: ../src/WebTexts.py:96
+msgid "Search regex (one capture group)"
+msgstr "Регулярний вираз пошуку (одна група)"
+
+#: ../src/WebTexts.py:97
+msgid "Overrides (one per line: key:value)"
+msgstr "Заміни (по одній у рядку: key:value)"
+
+#: ../src/WebTexts.py:98
+msgid "Remove rule"
+msgstr "Видалити правило"
+
+#: ../src/WebManager.py:537
+msgid "General"
+msgstr "Загальні"
+
+#: ../src/WebManager.py:537
+msgid "Downloads"
+msgstr "Завантаження"
+
+#: ../src/WebManager.py:537
+msgid "Catchup and EPG"
+msgstr "Архів та EPG"
+
+#: ../src/WebManager.py:537
+msgid "Scheduled updates"
+msgstr "Заплановані оновлення"
+
+#: ../src/WebManager.py:380
+msgid "Unknown action"
+msgstr "Невідома дія"
+
+#: ../src/WebManager.py:598
+#, python-format
+msgid "Invalid value for: %s"
+msgstr "Неприпустиме значення: %s"

@@ -1547,3 +1547,229 @@ msgstr[1] "%d dakika"
 #: ../src/plugin.py:2545
 msgid "Enables a web interface for managing IPTV playlists/providers, part of the receiver's web interface at the address /m3uiptv/. Login is as set in the receiver's web interface."
 msgstr "IPTV oynatma listelerini/sağlayıcılarını yönetmek için alıcının web arayüzünün parçası olan, /m3uiptv/ adresindeki web arayüzünü etkinleştirir. Giriş, alıcının web arayüzü ayarlarına göre yapılır."
+
+#: ../src/WebTexts.py:11
+msgid "M3UIPTV Playlist Manager"
+msgstr "M3UIPTV oynatma listesi yöneticisi"
+
+#: ../src/WebTexts.py:14
+msgid "Name"
+msgstr "Ad"
+
+#: ../src/WebTexts.py:15
+msgid "Type"
+msgstr "Tür"
+
+#: ../src/WebTexts.py:17
+msgid "* takes effect after a restart of the receiver's GUI."
+msgstr "* alıcının arayüzü yeniden başlatıldıktan sonra etkili olur."
+
+#: ../src/WebTexts.py:25
+msgid "Scheme (unique id)"
+msgstr "Şema (benzersiz kimlik)"
+
+#: ../src/WebTexts.py:26
+msgid "M3U options"
+msgstr "M3U seçenekleri"
+
+#: ../src/WebTexts.py:28
+msgid "Refresh interval (hours, -1=off, 0=on)"
+msgstr "Yenileme aralığı (saat, -1=kapalı, 0=açık)"
+
+#: ../src/WebTexts.py:29
+msgid "Filter (search criteria)"
+msgstr "Filtre (arama ölçütü)"
+
+#: ../src/WebTexts.py:30
+msgid "Authentication"
+msgstr "Kimlik doğrulama"
+
+#: ../src/WebTexts.py:34
+msgid "Serial (optional)"
+msgstr "Seri numarası (isteğe bağlı)"
+
+#: ../src/WebTexts.py:35
+msgid "Device ID 1 (optional)"
+msgstr "Cihaz kimliği 1 (isteğe bağlı)"
+
+#: ../src/WebTexts.py:36
+msgid "Device ID 2 (optional)"
+msgstr "Cihaz kimliği 2 (isteğe bağlı)"
+
+#: ../src/WebTexts.py:37
+msgid "Signature (optional)"
+msgstr "İmza (isteğe bağlı)"
+
+#: ../src/WebTexts.py:42
+msgid "Playback"
+msgstr "Oynatma"
+
+#: ../src/WebTexts.py:44
+msgid "Catchup playback system"
+msgstr "Arşiv oynatma sistemi"
+
+#: ../src/WebTexts.py:46
+msgid "Off"
+msgstr "Kapalı"
+
+#: ../src/WebTexts.py:49
+msgid "Catchup type"
+msgstr "Arşiv türü"
+
+#: ../src/WebTexts.py:54
+msgid "Picons & bouquets"
+msgstr "Picon'lar ve buketler"
+
+#: ../src/WebTexts.py:65
+msgid "Include in scheduled auto updates"
+msgstr "Zamanlanmış otomatik güncellemelere dahil et"
+
+#: ../src/WebTexts.py:66
+msgid "Substitutions"
+msgstr "Değiştirmeler"
+
+#: ../src/WebTexts.py:67
+msgid "Override a channel's name, EPG id, service type, or catch-up type when the provider's own data is missing or wrong. Each override is one \"key:value\" line; the key is matched from the playlist by a regex (M3U) or is the provider's numeric stream/EPG id (Xtream Codes). See the README for details."
+msgstr "Sağlayıcının verisi eksik veya yanlış olduğunda kanalın adını, EPG kimliğini, servis türünü veya arşiv türünü değiştirin. Her değiştirme bir \"key:value\" satırıdır; anahtar oynatma listesinden düzenli ifadeyle alınır (M3U) ya da sağlayıcının sayısal akış/EPG kimliğidir (Xtream Codes). Ayrıntılar için README'ye bakın."
+
+#: ../src/WebTexts.py:69
+msgid "Generating bouquets…"
+msgstr "Buketler oluşturuluyor…"
+
+#: ../src/WebTexts.py:70
+msgid "Bouquets generated"
+msgstr "Buketler oluşturuldu"
+
+#: ../src/WebTexts.py:71
+msgid "Bouquet generation failed"
+msgstr "Buket oluşturma başarısız"
+
+#: ../src/WebTexts.py:72
+#, python-format
+msgid "Providers: %s"
+msgstr "Sağlayıcılar: %s"
+
+#: ../src/WebTexts.py:73
+msgid "No playlists yet. Click \"Add provider\" to create one."
+msgstr "Henüz oynatma listesi yok. Oluşturmak için \"Sağlayıcı ekle\"ye tıklayın."
+
+#: ../src/WebTexts.py:74
+msgid "Edit"
+msgstr "Düzenle"
+
+#: ../src/WebTexts.py:77
+msgid "Delete provider"
+msgstr "Sağlayıcıyı sil"
+
+#: ../src/WebTexts.py:78
+msgid "Request failed"
+msgstr "İstek başarısız"
+
+#: ../src/WebTexts.py:79
+#, python-format
+msgid "Remove the bouquets, EPG sources, picons and VoD data of \"%s\"? The provider itself is kept."
+msgstr "\"%s\" için buketler, EPG kaynakları, picon'lar ve VoD verileri kaldırılsın mı? Sağlayıcının kendisi korunur."
+
+#: ../src/WebTexts.py:80
+#, python-format
+msgid "Edit provider: %s"
+msgstr "Sağlayıcıyı düzenle: %s"
+
+#: ../src/WebTexts.py:81
+#, python-format
+msgid "Permanently remove provider \"%s\"?"
+msgstr "\"%s\" sağlayıcısı kalıcı olarak kaldırılsın mı?"
+
+#: ../src/WebTexts.py:82
+msgid "Delete failed"
+msgstr "Silme başarısız"
+
+#: ../src/WebTexts.py:83
+msgid "Save failed"
+msgstr "Kaydetme başarısız"
+
+#: ../src/WebTexts.py:84
+msgid "Channel name overrides"
+msgstr "Kanal adı değiştirmeleri"
+
+#: ../src/WebTexts.py:85
+msgid "Value replaces the channel's display name."
+msgstr "Değer, kanalın görünen adının yerine geçer."
+
+#: ../src/WebTexts.py:86
+msgid "EPG id overrides"
+msgstr "EPG kimliği değiştirmeleri"
+
+#: ../src/WebTexts.py:87
+msgid "Value replaces the id used to match this channel's EPG data."
+msgstr "Değer, kanalın EPG verisini eşleştirmek için kullanılan kimliğin yerine geçer."
+
+#: ../src/WebTexts.py:88
+msgid "Service type overrides"
+msgstr "Servis türü değiştirmeleri"
+
+#: ../src/WebTexts.py:89
+msgid "Value is the Enigma2 playback system for this channel: 1 = DVB, 4097 = GStreamer/HiSilicon, 5002 = Exteplayer3."
+msgstr "Değer, bu kanalın Enigma2 oynatma sistemidir: 1 = DVB, 4097 = GStreamer/HiSilicon, 5002 = Exteplayer3."
+
+#: ../src/WebTexts.py:90
+msgid "Catch-up type overrides"
+msgstr "Arşiv türü değiştirmeleri"
+
+#: ../src/WebTexts.py:91
+msgid "Value is the playback system used for catch-up on this channel (M3U providers only), same values as above."
+msgstr "Değer, bu kanalda arşiv için kullanılan oynatma sistemidir (yalnızca M3U sağlayıcıları), yukarıdaki değerlerin aynısı."
+
+#: ../src/WebTexts.py:92
+#, python-format
+msgid "Substitutions: %s"
+msgstr "Değiştirmeler: %s"
+
+#: ../src/WebTexts.py:93
+msgid "Add rule"
+msgstr "Kural ekle"
+
+#: ../src/WebTexts.py:94
+msgid "Match against"
+msgstr "Eşleştirme kaynağı"
+
+#: ../src/WebTexts.py:95
+msgid "Resolved stream URL"
+msgstr "Çözümlenen akış URL'si"
+
+#: ../src/WebTexts.py:96
+msgid "Search regex (one capture group)"
+msgstr "Arama ifadesi (bir yakalama grubu)"
+
+#: ../src/WebTexts.py:97
+msgid "Overrides (one per line: key:value)"
+msgstr "Değiştirmeler (her satıra bir: key:value)"
+
+#: ../src/WebTexts.py:98
+msgid "Remove rule"
+msgstr "Kuralı kaldır"
+
+#: ../src/WebManager.py:537
+msgid "General"
+msgstr "Genel"
+
+#: ../src/WebManager.py:537
+msgid "Downloads"
+msgstr "İndirmeler"
+
+#: ../src/WebManager.py:537
+msgid "Catchup and EPG"
+msgstr "Arşiv ve EPG"
+
+#: ../src/WebManager.py:537
+msgid "Scheduled updates"
+msgstr "Zamanlanmış güncellemeler"
+
+#: ../src/WebManager.py:380
+msgid "Unknown action"
+msgstr "Bilinmeyen işlem"
+
+#: ../src/WebManager.py:598
+#, python-format
+msgid "Invalid value for: %s"
+msgstr "Geçersiz değer: %s"

@@ -11,7 +11,7 @@ from xml.sax.saxutils import escape
 from twisted.web import resource, server
 from twisted.internet import reactor
 
-from Components.config import config
+from Components.config import config, configfile, ConfigBoolean, ConfigClock, ConfigNumber, ConfigSelection
 
 from .IPTVProviders import providers
 from .M3UProvider import M3UProvider
@@ -19,6 +19,7 @@ from .XtreemProvider import XtreemProvider
 from .StalkerProvider import StalkerProvider
 from .TVHeadendProvider import TVHeadendProvider
 from .VODProvider import VODProvider
+from .WebTexts import webTexts
 from .Variables import PROVIDER_FOLDER, USER_IPTV_PROVIDER_SUBSTITUTIONS_FILE, CATCHUP_DEFAULT, CATCHUP_APPEND, CATCHUP_SHIFT, CATCHUP_XTREME, CATCHUP_XTREME_60, CATCHUP_STALKER, CATCHUP_FLUSSONIC, CATCHUP_VOD, PLAYER_5002, USER_AGENTS, USER_AGENT_LIST
 
 PROVIDER_TYPES = ("M3U", "Xtreeme", "Stalker", "TVH", "VOD")
@@ -376,7 +377,7 @@ class ProviderItemResource(JsonResource):
 			return self.jsonResponse(request, {"error": _("Invalid JSON body.")}, 400)
 		action = request.postpath[0] if request.postpath else b""
 		if action not in (b"generate", b"clear"):
-			return self.jsonResponse(request, {"error": "Unknown action"}, 404)
+			return self.jsonResponse(request, {"error": _("Unknown action")}, 404)
 		if providerObj.updating:
 			return self.busyResponse(request, providerObj)
 		if action == b"generate":
@@ -491,13 +492,143 @@ class MetaResource(JsonResource):
 		})
 
 
+def generalSettings():
+	# The plugin's settings which can be edited here, as (section, [(key, config element, label, help, needs a restart)]).
+	# Labels and help texts are those of the settings screen. "Enable IPTV manager" and "Enable Playlist manager web
+	# interface" are only on the box, as switching them off would remove this page.
+	plugin = config.plugins.m3uiptv
+	general = [
+		("check_internet", plugin.check_internet, _("Check for Network"), _("Do a check is network available before try to retrieve the iptv playlist. If no network try backup services."), False),
+		("req_timeout", plugin.req_timeout, _("Request timeout"), _("Timeout in seconds for the requests of getting playlist."), False),
+		("picon_threads", plugin.picon_threads, _("Picon max threads"), _("Maximum number of threads during picon downloads. If the box returns errors or fails to download some picons, set a lower number."), False),
+		("inmenu", plugin.inmenu, _("Show 'Video on Demand' menu entry"), _("Allow showing of 'Video on Demand' menu entry in Main Menu."), True),
+		("inextensions", plugin.inextensions, _("Show 'Video on Demand' extensions entry"), _("Allow showing of 'Video on Demand' entry in the extensions (BLUE button) menu."), True),
+		("bouquet_names_case", plugin.bouquet_names_case, _("Bouquet name character case"), _("Specify the character case used for bouquet names and titles."), False),
+		("vod_play_system", plugin.vod_play_system, _("VoD playback system"), _("Specify the type of services that will be generated for VoD items."), False),
+		("display_poster", plugin.display_poster, _("Download and display posters for VoD items"), _("Download and display posters for VoD items if available."), False),
+	]
+	if hasattr(config.usage, "http_buffersize"):
+		general.append(("http_buffersize", config.usage.http_buffersize, _("Size of buffer for http streaming"), _("Configure the buffer size for http streaming. A larger buffer can help with stuttering when the network connection is not stable, but also increases the delay between the stream and live TV."), False))
+	if len(plugin.fallback_picon_loc.choices) > 1:
+		general.append(("fallback_picon_loc", plugin.fallback_picon_loc, _("Fallback location for picons"), _("Fallback location for picons used when current active picon location can not be detected."), False))
+
+	downloads = [
+		("download_location", plugin.download_location, _("Download location"), _("Where downloaded VoD items and catchup events are saved."), False),
+		("download_folder", plugin.download_folder, _("Download folder"), "", False),
+		("download_margin_before", plugin.download_margin_before, _("Catchup download margin before event"), _("Also download this much before the event starts, in case the EPG times are not exact."), False),
+		("download_margin_after", plugin.download_margin_after, _("Catchup download margin after event"), _("Also download this much after the event ends, in case the EPG times are not exact."), False),
+		("download_quality", plugin.download_quality, _("Download quality"), _("Which quality to download when a stream offers several (HLS only)."), False),
+		("download_notify", plugin.download_notify, _("Show message when a download finishes"), _("Show a message when a download has finished. Failed downloads are always reported."), False),
+	]
+
+	catchup = [
+		("catchup_eof_timeout", plugin.catchup_eof_timeout, _("Catchup/Archive EOF timeout"), _("Timeout in seconds for the catchup/archive playback eof timeout to be delayed."), False),
+		("epg_loc_port", plugin.epg_loc_port, _("Local EPG server listening port"), _("A local port for the EPG server. Mainly used for Stalker portals due to lack of persistent EPG."), True),
+	]
+	if hasattr(config.epg, "histminutes"):
+		catchup.insert(0, ("histminutes", config.epg.histminutes, _("Enable catchup/archive entries in EPG screens for period"), _("Enables possibility to return back in epg screens so to use old entries for invoke catchup/archive/timeshift."), False))
+
+	days = (_("Monday"), _("Tuesday"), _("Wednesday"), _("Thursday"), _("Friday"), _("Saturday"), _("Sunday"))
+	schedule = [
+		("schedule", plugin.schedule, _("Schedule update"), _("Select 'yes' for automated updates of providers.") + " " + _("Also requires enabling in each individual provider that is to be updated."), False),
+		("scheduletime", plugin.scheduletime, _("Schedule time of day"), _("Set the time of day to perform the update."), False),
+	] + [("day%d" % i, plugin.days[i], days[i], "", False) for i in range(7)]
+
+	return [(_("General"), general), (_("Downloads"), downloads), (_("Catchup and EPG"), catchup), (_("Scheduled updates"), schedule)]
+
+
+def settingToDict(key, element, label, help, restart):
+	item = {"key": key, "label": label, "help": help, "restart": restart, "value": element.value}
+	if isinstance(element, ConfigBoolean):
+		item["type"] = "bool"
+	elif isinstance(element, ConfigClock):
+		item["type"] = "time"
+		item["value"] = "%02d:%02d" % tuple(element.value)
+	elif isinstance(element, ConfigSelection):  # includes ConfigSelectionNumber
+		item["type"] = "select"
+		item["value"] = str(element.value)
+		item["choices"] = [[str(choice), str(element.toDisplayString(choice))] for choice in element.choices]
+	elif isinstance(element, ConfigNumber):
+		item["type"] = "number"
+	else:
+		item["type"] = "text"
+	return item
+
+
+def parseSetting(element, value):
+	# converts a value received from the web page, raising ValueError when it isn't valid for the config element
+	if isinstance(element, ConfigBoolean):
+		if isinstance(value, bool):
+			return value
+	elif isinstance(element, ConfigClock):
+		hours, minutes = (int(x) for x in str(value).split(":"))
+		if 0 <= hours <= 23 and 0 <= minutes <= 59:
+			return [hours, minutes]
+	elif isinstance(element, ConfigSelection):
+		for choice in element.choices:
+			if str(choice) == str(value):
+				return choice
+	elif isinstance(element, ConfigNumber):
+		if 1 <= int(value) <= 65535:  # the only number is a port
+			return int(value)
+	elif isinstance(value, str) and value.strip():
+		return value.strip()
+	raise ValueError
+
+
+class SettingsResource(JsonResource):
+	isLeaf = True
+
+	def render_GET(self, request):
+		return self.jsonResponse(request, [{"title": title, "items": [settingToDict(*x) for x in items]} for title, items in generalSettings()])
+
+	def render_PUT(self, request):
+		data = self.readJsonBody(request)
+		if not isinstance(data, dict):
+			return self.jsonResponse(request, {"error": _("Invalid JSON body.")}, 400)
+		elements = {}
+		values = {}
+		for title, items in generalSettings():
+			for key, element, label, help, restart in items:
+				elements[key] = element
+				if key in data:
+					try:
+						values[key] = parseSetting(element, data[key])
+					except (ValueError, TypeError):
+						return self.jsonResponse(request, {"error": _("Invalid value for: %s") % label}, 400)
+
+		def newValue(key):
+			return values.get(key, elements[key].value)
+
+		if not any(newValue("day%d" % i) for i in range(7)):
+			return self.jsonResponse(request, {"error": _("At least one day of the week must be selected")}, 400)
+		folder = newValue("download_folder")
+		if newValue("download_location") == "custom" and not (os.path.isabs(folder) and os.path.isdir(folder)):
+			return self.jsonResponse(request, {"error": _("The download folder %s is not available.") % folder}, 400)
+
+		for key, value in values.items():
+			elements[key].value = value
+		reschedule = any(elements[key].isChanged() for key in elements if key.startswith(("schedule", "day")))
+		for key in values:
+			elements[key].save()
+		configfile.save()
+		if reschedule:
+			from . import plugin
+			if plugin.autoScheduleTimer is not None:
+				plugin.autoScheduleTimer.setSchedule()
+		return self.render_GET(request)
+
+
 class IndexResource(resource.Resource):
 	isLeaf = True
 
 	def render_GET(self, request):
 		request.setHeader(b"Content-Type", b"text/html; charset=utf-8")
 		user_agent_options = "".join('<option value="%s">%s</option>' % (escape(key), escape(name)) for key, name, user_agent in USER_AGENT_LIST)
-		return WEB_UI_HTML.replace("Exteplayer3", PLAYER_5002).replace("<!--USER_AGENT_OPTIONS-->", user_agent_options).encode("utf-8")
+		# "<" is escaped so that no translation can end the script element
+		texts = json.dumps(webTexts()).replace("<", "\\u003c")[1:-1]
+		page = WEB_UI_HTML.replace("Exteplayer3", PLAYER_5002).replace("<!--USER_AGENT_OPTIONS-->", user_agent_options)
+		return page.replace("/*TEXTS*/", texts).encode("utf-8")
 
 
 class WebManagerRoot(resource.Resource):
@@ -509,6 +640,7 @@ class WebManagerRoot(resource.Resource):
 		api.putChild(b"providers", ProvidersResource())
 		api.putChild(b"substitutions", SubstitutionsResource())
 		api.putChild(b"meta", MetaResource())
+		api.putChild(b"settings", SettingsResource())
 		self.putChild(b"api", api)
 
 	def render(self, request):
@@ -641,6 +773,10 @@ WEB_UI_HTML = """<!doctype html>
   .actions svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .status { font-size: 12px; color: var(--text-muted); }
   .status.failed { color: var(--danger); }
+  .help { font-size: 12px; color: var(--text-muted); }
+  .field input[type=time] { padding: 6px 8px; font-size: 14px; border: 1px solid var(--input-border); border-radius: 4px; background: var(--input-bg); color: var(--text); }
+  #settingsFields .field.checkbox { flex-wrap: wrap; }
+  #settingsFields .field.checkbox .help { flex-basis: 100%; }
   button { cursor: pointer; border: none; border-radius: 4px; padding: 6px 12px; font-size: 13px; }
   .btn-primary { background: var(--accent); color: var(--accent-text); }
   .btn-danger { background: var(--danger); color: var(--danger-text); }
@@ -677,7 +813,10 @@ WEB_UI_HTML = """<!doctype html>
 <main>
   <div class="toolbar">
     <div id="count"></div>
-    <button class="btn-primary" id="btnAdd">+ Add provider</button>
+    <div>
+      <button class="btn-secondary" id="btnSettings">&#9881; <span>Settings</span></button>
+      <button class="btn-primary" id="btnAdd">+ <span>Add provider</span></button>
+    </div>
   </div>
   <div id="tableWrap">
     <table id="table">
@@ -686,6 +825,21 @@ WEB_UI_HTML = """<!doctype html>
     </table>
   </div>
 </main>
+
+<div class="modal-backdrop" id="backdropSettings">
+  <div class="modal">
+    <h2>Settings</h2>
+    <div class="error" id="settingsError" style="display:none"></div>
+    <form id="settingsForm">
+      <div id="settingsFields"></div>
+      <div class="subst-hint">* takes effect after a restart of the receiver's GUI.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btnSettingsCancel">Cancel</button>
+        <button type="submit" class="btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="backdrop">
   <div class="modal">
@@ -859,6 +1013,7 @@ WEB_UI_HTML = """<!doctype html>
 </div>
 
 <script>
+var TEXTS = {/*TEXTS*/};
 var API = "api/providers";
 var editingScheme = null;
 
@@ -879,6 +1034,22 @@ var ICONS = {
 
 var refreshTimer = null;
 
+function t(text, arg) {
+  var result = TEXTS[text] || text;
+  return arg === undefined ? result : result.replace("%s", function() { return arg; });
+}
+
+// translates the fixed texts of the page; runs once, before any data is added to it
+function translatePage() {
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  var node;
+  while ((node = walker.nextNode())) {
+    var text = node.nodeValue.replace(/\\s+/g, " ").trim();
+    if (TEXTS[text] && !/^(SCRIPT|STYLE)$/.test(node.parentNode.nodeName)) node.nodeValue = TEXTS[text];
+  }
+  document.title = t(document.title);
+}
+
 function iconButton(icon, title, style, action) {
   var btn = document.createElement("button");
   btn.type = "button";
@@ -893,11 +1064,11 @@ function iconButton(icon, title, style, action) {
 function statusHtml(p) {
   var text = "", style = "status";
   if (p.updating) {
-    text = p.progress >= 0 ? "Fetching VoD items " + p.progress + "%" : "Generating bouquets\u2026";
+    text = p.progress >= 0 ? t("Fetching VoD items") + " " + p.progress + "%" : t("Generating bouquets\u2026");
   } else if (p.update_result === "ok") {
-    text = "Bouquets generated";
+    text = t("Bouquets generated");
   } else if (p.update_result === "failed") {
-    text = "Bouquet generation failed";
+    text = t("Bouquet generation failed");
     style += " failed";
   }
   return text ? '<div class="' + style + '">' + text + "</div>" : "";
@@ -908,9 +1079,9 @@ function loadProviders() {
   fetch(API).then(function(r) { return r.json(); }).then(function(list) {
     var tbody = qs("#tbody");
     tbody.innerHTML = "";
-    qs("#count").textContent = list.length + (list.length === 1 ? " provider" : " providers");
+    qs("#count").textContent = t("Providers: %s", list.length);
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="empty">No playlists yet. Click "Add provider" to create one.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">' + escapeHtml(t('No playlists yet. Click "Add provider" to create one.')) + '</td></tr>';
       return;
     }
     list.forEach(function(p) {
@@ -922,13 +1093,13 @@ function loadProviders() {
         "<td>" + escapeHtml(p.scheme) + "</td>" +
         '<td class="actions"></td>';
       var actionsTd = tr.querySelector(".actions");
-      actionsTd.appendChild(iconButton("edit", "Edit", "btn-secondary", function() { openEdit(p); }));
-      var substBtn = iconButton("substitutions", "Substitutions", "btn-secondary", function() { openSubstitutions(p); });
+      actionsTd.appendChild(iconButton("edit", t("Edit"), "btn-secondary", function() { openEdit(p); }));
+      var substBtn = iconButton("substitutions", t("Substitutions"), "btn-secondary", function() { openSubstitutions(p); });
       if (p.type !== "M3U" && p.type !== "Xtreeme") substBtn.style.visibility = "hidden";  // keeps the columns of icons aligned
       actionsTd.appendChild(substBtn);
-      var generateBtn = iconButton("generate", "Generate bouquets", "btn-primary", function() { providerAction(p, "generate"); });
-      var clearBtn = iconButton("clear", "Clear all data", "btn-secondary", function() { clearData(p); });
-      var delBtn = iconButton("remove", "Delete provider", "btn-danger", function() { deleteProvider(p); });
+      var generateBtn = iconButton("generate", t("Generate bouquets"), "btn-primary", function() { providerAction(p, "generate"); });
+      var clearBtn = iconButton("clear", t("Clear all data"), "btn-secondary", function() { clearData(p); });
+      var delBtn = iconButton("remove", t("Delete provider"), "btn-danger", function() { deleteProvider(p); });
       [generateBtn, clearBtn, delBtn].forEach(function(btn) {
         btn.disabled = p.updating;
         actionsTd.appendChild(btn);
@@ -947,14 +1118,14 @@ function loadProviders() {
 function providerAction(p, action) {
   fetch(API + "/" + encodeURIComponent(p.scheme) + "/" + action, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
     .then(function(r) {
-      if (!r.ok) return r.json().then(function(j) { alert(j.error || "Request failed"); });
+      if (!r.ok) return r.json().then(function(j) { alert(j.error || t("Request failed")); });
     })
     .then(loadProviders)
     .catch(function(err) { alert(String(err)); });
 }
 
 function clearData(p) {
-  if (!confirm('Remove the bouquets, EPG sources, picons and VoD data of "' + p.iptv_service_provider + '"? The provider itself is kept.')) return;
+  if (!confirm(t('Remove the bouquets, EPG sources, picons and VoD data of "%s"? The provider itself is kept.', p.iptv_service_provider))) return;
   providerAction(p, "clear");
 }
 
@@ -1001,7 +1172,7 @@ function updateVisibility() {
 
 function openAdd() {
   editingScheme = null;
-  qs("#modalTitle").textContent = "Add provider";
+  qs("#modalTitle").textContent = t("Add provider");
   qs("#providerForm").reset();
   setFormValues({});
   qs("#fSchemeWrap input").value = "";
@@ -1013,7 +1184,7 @@ function openAdd() {
 
 function openEdit(p) {
   editingScheme = p.scheme;
-  qs("#modalTitle").textContent = "Edit provider: " + p.iptv_service_provider;
+  qs("#modalTitle").textContent = t("Edit provider: %s", p.iptv_service_provider);
   qs("#fType").value = p.type;
   setFormValues(p);
   qs("#fSchemeWrap input").value = "";
@@ -1054,10 +1225,10 @@ function collectFormData() {
 }
 
 function deleteProvider(p) {
-  if (!confirm('Permanently remove provider "' + p.iptv_service_provider + '"?')) return;
+  if (!confirm(t('Permanently remove provider "%s"?', p.iptv_service_provider))) return;
   fetch(API + "/" + encodeURIComponent(p.scheme), { method: "DELETE" }).then(function(r) {
     if (r.ok) loadProviders();
-    else r.json().then(function(j) { alert(j.error || "Delete failed"); });
+    else r.json().then(function(j) { alert(j.error || t("Delete failed")); });
   });
 }
 
@@ -1074,7 +1245,7 @@ qs("#providerForm").onsubmit = function(ev) {
   fetch(url, { method: method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
     .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, body: j }; }); })
     .then(function(res) {
-      if (!res.ok) { showError(res.body.error || "Save failed"); return; }
+      if (!res.ok) { showError(res.body.error || t("Save failed")); return; }
       closeModal();
       loadProviders();
     })
@@ -1083,16 +1254,16 @@ qs("#providerForm").onsubmit = function(ev) {
 
 var SUBST_API = "api/substitutions";
 var SUBST_TYPES = [
-  { key: "servicename", label: "Channel name overrides", hint: "Value replaces the channel's display name." },
-  { key: "epgid", label: "EPG id overrides", hint: "Value replaces the id used to match this channel's EPG data." },
-  { key: "servicetype", label: "Service type overrides", hint: "Value is the Enigma2 playback system for this channel: 1 = DVB, 4097 = GStreamer/HiSilicon, 5002 = Exteplayer3." },
-  { key: "catchuptype", label: "Catch-up type overrides", hint: "Value is the playback system used for catch-up on this channel (M3U providers only), same values as above." }
+  { key: "servicename", label: t("Channel name overrides"), hint: t("Value replaces the channel's display name.") },
+  { key: "epgid", label: t("EPG id overrides"), hint: t("Value replaces the id used to match this channel's EPG data.") },
+  { key: "servicetype", label: t("Service type overrides"), hint: t("Value is the Enigma2 playback system for this channel: 1 = DVB, 4097 = GStreamer/HiSilicon, 5002 = Exteplayer3.") },
+  { key: "catchuptype", label: t("Catch-up type overrides"), hint: t("Value is the playback system used for catch-up on this channel (M3U providers only), same values as above.") }
 ];
 var substProvider = null;
 
 function openSubstitutions(p) {
   substProvider = p;
-  qs("#substTitle").textContent = "Substitutions: " + p.iptv_service_provider;
+  qs("#substTitle").textContent = t("Substitutions: %s", p.iptv_service_provider);
   hideSubstError();
   fetch(SUBST_API + "/" + encodeURIComponent(p.scheme)).then(function(r) { return r.json(); }).then(function(data) {
     buildSubstSections(data);
@@ -1121,7 +1292,7 @@ function buildSubstSections(data) {
     var addBtn = document.createElement("button");
     addBtn.type = "button";
     addBtn.className = "btn-secondary";
-    addBtn.textContent = "+ Add rule";
+    addBtn.textContent = "+ " + t("Add rule");
     addBtn.onclick = function() { addRuleBlock(rulesDiv, {}); };
     fs.appendChild(addBtn);
     wrap.appendChild(fs);
@@ -1135,15 +1306,15 @@ function addRuleBlock(rulesDiv, rule) {
   block.innerHTML =
     (showRegex ?
       '<div class="row">' +
-        '<div class="field"><label>Match against</label><select class="r-line">' +
+        '<div class="field"><label>' + escapeHtml(t("Match against")) + '</label><select class="r-line">' +
           '<option value="#EXTINF">#EXTINF line</option>' +
-          '<option value="#URL">Resolved stream URL</option>' +
+          '<option value="#URL">' + escapeHtml(t("Resolved stream URL")) + '</option>' +
         '</select></div>' +
-        '<div class="field"><label>Search regex (one capture group)</label><input type="text" class="r-regex" placeholder="tvg-id=&quot;(.*?)&quot;"></div>' +
+        '<div class="field"><label>' + escapeHtml(t("Search regex (one capture group)")) + '</label><input type="text" class="r-regex" placeholder="tvg-id=&quot;(.*?)&quot;"></div>' +
       '</div>' : '') +
-    '<div class="field"><label>Overrides (one per line: key:value)</label><textarea class="r-content" rows="4" placeholder="' +
+    '<div class="field"><label>' + escapeHtml(t("Overrides (one per line: key:value)")) + '</label><textarea class="r-content" rows="4" placeholder="' +
       (showRegex ? "805:AAAA 1&#10;806:BBBB 1" : "12345:Custom Channel Name") + '"></textarea></div>' +
-    '<div class="modal-actions"><button type="button" class="btn-danger r-remove">Remove rule</button></div>';
+    '<div class="modal-actions"><button type="button" class="btn-danger r-remove">' + escapeHtml(t("Remove rule")) + '</button></div>';
   if (showRegex) {
     block.querySelector(".r-line").value = rule.search_line || "#EXTINF";
     block.querySelector(".r-regex").value = rule.search_regex || "";
@@ -1182,12 +1353,93 @@ qs("#btnSubstSave").onclick = function() {
   fetch(SUBST_API + "/" + encodeURIComponent(substProvider.scheme), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
     .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, body: j }; }); })
     .then(function(res) {
-      if (!res.ok) { showSubstError(res.body.error || "Save failed"); return; }
+      if (!res.ok) { showSubstError(res.body.error || t("Save failed")); return; }
       closeSubstModal();
     })
     .catch(function(err) { showSubstError(String(err)); });
 };
 
+var SETTINGS_API = "api/settings";
+
+function settingField(item) {
+  var field = document.createElement("div");
+  var id = "set_" + item.key;
+  var label = '<label for="' + id + '">' + escapeHtml(item.label) + (item.restart ? " *" : "") + "</label>";
+  var control;
+  if (item.type === "select") {
+    control = '<select id="' + id + '">' + item.choices.map(function(c) {
+      return '<option value="' + escapeHtml(c[0]) + '">' + escapeHtml(c[1]) + "</option>";
+    }).join("") + "</select>";
+  } else {
+    var type = { bool: "checkbox", time: "time", number: "number", text: "text" }[item.type];
+    control = '<input type="' + type + '" id="' + id + '">';
+  }
+  field.id = "wrap_" + item.key;
+  field.className = item.type === "bool" ? "field checkbox" : "field";
+  field.innerHTML = (item.type === "bool" ? control + label : label + control) +
+    (item.help ? '<div class="help">' + escapeHtml(item.help) + "</div>" : "");
+  var el = field.querySelector("#" + id);
+  el.setAttribute("data-key", item.key);
+  if (item.type === "bool") el.checked = item.value;
+  else el.value = item.value;
+  return field;
+}
+
+function updateSettingsVisibility() {
+  var custom = qs("#set_download_location").value === "custom";
+  qs("#wrap_download_folder").style.display = custom ? "" : "none";
+  var scheduled = qs("#set_schedule").checked;
+  ["scheduletime", "day0", "day1", "day2", "day3", "day4", "day5", "day6"].forEach(function(key) {
+    qs("#wrap_" + key).style.display = scheduled ? "" : "none";
+  });
+}
+
+function showSettingsError(msg) {
+  var el = qs("#settingsError");
+  el.textContent = msg;
+  el.style.display = "";
+  el.scrollIntoView({ block: "nearest" });
+}
+
+function closeSettings() { qs("#backdropSettings").classList.remove("open"); }
+
+function openSettings() {
+  fetch(SETTINGS_API).then(function(r) { return r.json(); }).then(function(sections) {
+    var container = qs("#settingsFields");
+    container.innerHTML = "";
+    sections.forEach(function(section) {
+      var fieldset = document.createElement("fieldset");
+      fieldset.innerHTML = "<legend>" + escapeHtml(section.title) + "</legend>";
+      section.items.forEach(function(item) { fieldset.appendChild(settingField(item)); });
+      container.appendChild(fieldset);
+    });
+    qs("#set_download_location").onchange = updateSettingsVisibility;
+    qs("#set_schedule").onchange = updateSettingsVisibility;
+    updateSettingsVisibility();
+    qs("#settingsError").style.display = "none";
+    qs("#backdropSettings").classList.add("open");
+  }).catch(function(err) { alert(String(err)); });
+}
+
+qs("#btnSettings").onclick = openSettings;
+qs("#btnSettingsCancel").onclick = closeSettings;
+qs("#settingsForm").onsubmit = function(ev) {
+  ev.preventDefault();
+  qs("#settingsError").style.display = "none";
+  var data = {};
+  qsa("[data-key]", qs("#settingsFields")).forEach(function(el) {
+    data[el.getAttribute("data-key")] = el.type === "checkbox" ? el.checked : el.value;
+  });
+  fetch(SETTINGS_API, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+    .then(function(r) { return r.json().then(function(j) { return { ok: r.ok, body: j }; }); })
+    .then(function(res) {
+      if (!res.ok) { showSettingsError(res.body.error || t("Save failed")); return; }
+      closeSettings();
+    })
+    .catch(function(err) { showSettingsError(String(err)); });
+};
+
+translatePage();
 loadProviders();
 </script>
 </body>

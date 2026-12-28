@@ -1560,3 +1560,229 @@ msgstr[1] "%d minuti"
 #: ../src/plugin.py:2545
 msgid "Enables a web interface for managing IPTV playlists/providers, part of the receiver's web interface at the address /m3uiptv/. Login is as set in the receiver's web interface."
 msgstr "Attiva un'interfaccia web per gestire playlist/provider IPTV, integrata nell'interfaccia web del ricevitore all'indirizzo /m3uiptv/. L'accesso segue le impostazioni dell'interfaccia web del ricevitore."
+
+#: ../src/WebTexts.py:11
+msgid "M3UIPTV Playlist Manager"
+msgstr "Gestione playlist M3UIPTV"
+
+#: ../src/WebTexts.py:14
+msgid "Name"
+msgstr "Nome"
+
+#: ../src/WebTexts.py:15
+msgid "Type"
+msgstr "Tipo"
+
+#: ../src/WebTexts.py:17
+msgid "* takes effect after a restart of the receiver's GUI."
+msgstr "* ha effetto dopo il riavvio dell'interfaccia del ricevitore."
+
+#: ../src/WebTexts.py:25
+msgid "Scheme (unique id)"
+msgstr "Schema (id univoco)"
+
+#: ../src/WebTexts.py:26
+msgid "M3U options"
+msgstr "Opzioni M3U"
+
+#: ../src/WebTexts.py:28
+msgid "Refresh interval (hours, -1=off, 0=on)"
+msgstr "Intervallo di aggiornamento (ore, -1=off, 0=on)"
+
+#: ../src/WebTexts.py:29
+msgid "Filter (search criteria)"
+msgstr "Filtro (criteri di ricerca)"
+
+#: ../src/WebTexts.py:30
+msgid "Authentication"
+msgstr "Autenticazione"
+
+#: ../src/WebTexts.py:34
+msgid "Serial (optional)"
+msgstr "Numero di serie (facoltativo)"
+
+#: ../src/WebTexts.py:35
+msgid "Device ID 1 (optional)"
+msgstr "ID dispositivo 1 (facoltativo)"
+
+#: ../src/WebTexts.py:36
+msgid "Device ID 2 (optional)"
+msgstr "ID dispositivo 2 (facoltativo)"
+
+#: ../src/WebTexts.py:37
+msgid "Signature (optional)"
+msgstr "Firma (facoltativa)"
+
+#: ../src/WebTexts.py:42
+msgid "Playback"
+msgstr "Riproduzione"
+
+#: ../src/WebTexts.py:44
+msgid "Catchup playback system"
+msgstr "Sistema di riproduzione del catchup"
+
+#: ../src/WebTexts.py:46
+msgid "Off"
+msgstr "Disattivato"
+
+#: ../src/WebTexts.py:49
+msgid "Catchup type"
+msgstr "Tipo di catchup"
+
+#: ../src/WebTexts.py:54
+msgid "Picons & bouquets"
+msgstr "Picon e bouquet"
+
+#: ../src/WebTexts.py:65
+msgid "Include in scheduled auto updates"
+msgstr "Includi negli aggiornamenti automatici programmati"
+
+#: ../src/WebTexts.py:66
+msgid "Substitutions"
+msgstr "Sostituzioni"
+
+#: ../src/WebTexts.py:67
+msgid "Override a channel's name, EPG id, service type, or catch-up type when the provider's own data is missing or wrong. Each override is one \"key:value\" line; the key is matched from the playlist by a regex (M3U) or is the provider's numeric stream/EPG id (Xtream Codes). See the README for details."
+msgstr "Sostituisci nome, id EPG, tipo di servizio o tipo di catchup di un canale quando i dati del provider mancano o sono errati. Ogni sostituzione è una riga \"key:value\"; la chiave è estratta dalla playlist con un'espressione regolare (M3U) o è l'id numerico di stream/EPG del provider (Xtream Codes). Vedi il README."
+
+#: ../src/WebTexts.py:69
+msgid "Generating bouquets…"
+msgstr "Generazione dei bouquet…"
+
+#: ../src/WebTexts.py:70
+msgid "Bouquets generated"
+msgstr "Bouquet generati"
+
+#: ../src/WebTexts.py:71
+msgid "Bouquet generation failed"
+msgstr "Generazione dei bouquet non riuscita"
+
+#: ../src/WebTexts.py:72
+#, python-format
+msgid "Providers: %s"
+msgstr "Provider: %s"
+
+#: ../src/WebTexts.py:73
+msgid "No playlists yet. Click \"Add provider\" to create one."
+msgstr "Ancora nessuna playlist. Fai clic su \"Aggiungi provider\" per crearne una."
+
+#: ../src/WebTexts.py:74
+msgid "Edit"
+msgstr "Modifica"
+
+#: ../src/WebTexts.py:77
+msgid "Delete provider"
+msgstr "Elimina provider"
+
+#: ../src/WebTexts.py:78
+msgid "Request failed"
+msgstr "Richiesta non riuscita"
+
+#: ../src/WebTexts.py:79
+#, python-format
+msgid "Remove the bouquets, EPG sources, picons and VoD data of \"%s\"? The provider itself is kept."
+msgstr "Rimuovere bouquet, sorgenti EPG, picon e dati VoD di \"%s\"? Il provider viene mantenuto."
+
+#: ../src/WebTexts.py:80
+#, python-format
+msgid "Edit provider: %s"
+msgstr "Modifica provider: %s"
+
+#: ../src/WebTexts.py:81
+#, python-format
+msgid "Permanently remove provider \"%s\"?"
+msgstr "Rimuovere definitivamente il provider \"%s\"?"
+
+#: ../src/WebTexts.py:82
+msgid "Delete failed"
+msgstr "Eliminazione non riuscita"
+
+#: ../src/WebTexts.py:83
+msgid "Save failed"
+msgstr "Salvataggio non riuscito"
+
+#: ../src/WebTexts.py:84
+msgid "Channel name overrides"
+msgstr "Sostituzioni dei nomi canale"
+
+#: ../src/WebTexts.py:85
+msgid "Value replaces the channel's display name."
+msgstr "Il valore sostituisce il nome visualizzato del canale."
+
+#: ../src/WebTexts.py:86
+msgid "EPG id overrides"
+msgstr "Sostituzioni degli id EPG"
+
+#: ../src/WebTexts.py:87
+msgid "Value replaces the id used to match this channel's EPG data."
+msgstr "Il valore sostituisce l'id usato per associare i dati EPG del canale."
+
+#: ../src/WebTexts.py:88
+msgid "Service type overrides"
+msgstr "Sostituzioni del tipo di servizio"
+
+#: ../src/WebTexts.py:89
+msgid "Value is the Enigma2 playback system for this channel: 1 = DVB, 4097 = GStreamer/HiSilicon, 5002 = Exteplayer3."
+msgstr "Il valore è il sistema di riproduzione Enigma2 del canale: 1 = DVB, 4097 = GStreamer/HiSilicon, 5002 = Exteplayer3."
+
+#: ../src/WebTexts.py:90
+msgid "Catch-up type overrides"
+msgstr "Sostituzioni del tipo di catchup"
+
+#: ../src/WebTexts.py:91
+msgid "Value is the playback system used for catch-up on this channel (M3U providers only), same values as above."
+msgstr "Il valore è il sistema di riproduzione del catchup del canale (solo provider M3U), stessi valori di sopra."
+
+#: ../src/WebTexts.py:92
+#, python-format
+msgid "Substitutions: %s"
+msgstr "Sostituzioni: %s"
+
+#: ../src/WebTexts.py:93
+msgid "Add rule"
+msgstr "Aggiungi regola"
+
+#: ../src/WebTexts.py:94
+msgid "Match against"
+msgstr "Confronta con"
+
+#: ../src/WebTexts.py:95
+msgid "Resolved stream URL"
+msgstr "URL dello stream risolto"
+
+#: ../src/WebTexts.py:96
+msgid "Search regex (one capture group)"
+msgstr "Regex di ricerca (un gruppo di cattura)"
+
+#: ../src/WebTexts.py:97
+msgid "Overrides (one per line: key:value)"
+msgstr "Sostituzioni (una per riga: key:value)"
+
+#: ../src/WebTexts.py:98
+msgid "Remove rule"
+msgstr "Rimuovi regola"
+
+#: ../src/WebManager.py:537
+msgid "General"
+msgstr "Generale"
+
+#: ../src/WebManager.py:537
+msgid "Downloads"
+msgstr "Download"
+
+#: ../src/WebManager.py:537
+msgid "Catchup and EPG"
+msgstr "Catchup ed EPG"
+
+#: ../src/WebManager.py:537
+msgid "Scheduled updates"
+msgstr "Aggiornamenti programmati"
+
+#: ../src/WebManager.py:380
+msgid "Unknown action"
+msgstr "Azione sconosciuta"
+
+#: ../src/WebManager.py:598
+#, python-format
+msgid "Invalid value for: %s"
+msgstr "Valore non valido per: %s"
