@@ -5,7 +5,6 @@ import json
 import os
 import shutil
 from os import makedirs
-from binascii import a2b_base64
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
 
@@ -177,7 +176,36 @@ def providerToDict(providerObj):
 		"media_library_username": providerObj.media_library_username,
 		"media_library_password": providerObj.media_library_password,
 		"media_library_token": providerObj.media_library_token,
+		# state, read only
+		"updating": providerObj.updating,
+		"progress": providerObj.progress_percentage,
+		"update_result": getattr(providerObj, "web_update_result", ""),
 	}
+
+
+def webBouquetCreated(providerObj, error):
+	providerObj.web_update_result = "failed" if error else "ok"
+
+
+def generateBouquets(providerObj):
+	# returns False when an update of this provider is already running
+	if providerObj.updating:
+		return False
+	providerObj.web_update_result = ""
+	providerObj.progress_percentage = -1
+	if webBouquetCreated not in providerObj.onBouquetCreated:
+		providerObj.onBouquetCreated.append(webBouquetCreated)
+
+	def finished(result):
+		if not providerObj.web_update_result:  # not every provider type reports through onBouquetCreated
+			providerObj.web_update_result = "ok"
+
+	def failed(failure):
+		print("[M3UIPTV][WebManager] Error during bouquet creation:", failure.getTraceback())
+		providerObj.web_update_result = "failed"
+
+	providerObj.updateBouquets().addCallbacks(finished, failed)
+	return True
 
 
 def newProviderForType(ptype, existing=None):
@@ -292,87 +320,8 @@ def validateProviderData(ptype, data, scheme, is_edit):
 	return None
 
 
-def _readPasswdField(path, user):
-	try:
-		with open(path, "r", encoding="utf-8", errors="replace") as f:
-			for line in f:
-				parts = line.rstrip("\n").split(":")
-				if len(parts) > 1 and parts[0] == user:
-					return parts[1]
-	except Exception:
-		pass
-	return None
-
-
-def _cryptHash(passwd, salt):
-	try:
-		from crypt import crypt
-		return crypt(passwd, salt)
-	except Exception:
-		pass
-	# Python 3.13+ has no crypt module, fall back to libcrypt
-	try:
-		import ctypes
-		import ctypes.util
-		libname = ctypes.util.find_library("crypt") or "libcrypt.so.1"
-		lib = ctypes.CDLL(libname)
-		lib.crypt.restype = ctypes.c_char_p
-		lib.crypt.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
-		res = lib.crypt(passwd.encode("utf-8"), salt.encode("utf-8"))
-		return res.decode("utf-8") if res else None
-	except Exception:
-		return None
-
-
-def checkSystemCredentials(user, passwd):
-	if not user:
-		return False
-	cpass = None
-	try:
-		from pwd import getpwnam
-		cpass = getpwnam(user)[1]
-	except Exception:
-		cpass = _readPasswdField("/etc/passwd", user)
-	if cpass is None:
-		return False
-	if cpass in ("x", "*", "!"):
-		try:
-			from spwd import getspnam
-			cpass = getspnam(user)[1]
-		except Exception:
-			cpass = _readPasswdField("/etc/shadow", user)
-	if cpass is None:
-		return False
-	if cpass == "":
-		# account without a password (default on many Enigma2 images)
-		return passwd == ""
-	if cpass[0] in ("!", "*"):
-		return False
-	return _cryptHash(passwd, cpass) == cpass
-
-
-def checkAuth(request):
-	if not config.plugins.m3uiptv.webmanager_auth.value:
-		return True
-	auth_header = request.requestHeaders.getRawHeaders(b"authorization")
-	if not auth_header:
-		return False
-	try:
-		scheme, _sep, creds = auth_header[0].partition(b" ")
-		if scheme.lower() != b"basic":
-			return False
-		decoded = a2b_base64(creds).decode("utf-8")
-		user, _sep2, passwd = decoded.partition(":")
-	except Exception:
-		return False
-	return checkSystemCredentials(user, passwd)
-
-
-def requireAuth(request):
-	request.setResponseCode(401)
-	request.setHeader(b"WWW-Authenticate", b'Basic realm="M3UIPTV Playlist Manager"')
-	request.setHeader(b"Content-Type", b"text/plain; charset=utf-8")
-	return b"Authentication required"
+# No login of its own: the resources are only served through OpenWebif, which checks access according to its settings
+# for every page below its root.
 
 
 class JsonResource(resource.Resource):
@@ -387,12 +336,6 @@ class JsonResource(resource.Resource):
 			return json.loads(raw.decode("utf-8")) if raw else {}
 		except Exception:
 			return None
-
-	def render(self, request):
-		if not checkAuth(request):
-			return requireAuth(request)
-		return resource.Resource.render(self, request)
-
 
 class ProviderItemResource(JsonResource):
 	isLeaf = True
@@ -423,10 +366,39 @@ class ProviderItemResource(JsonResource):
 		_getWriteProviders()()
 		return self.jsonResponse(request, providerToDict(providerObj))
 
+	def render_POST(self, request):
+		# actions on a provider: api/providers/<scheme>/generate and .../clear
+		providerObj = providers.get(self.scheme)
+		if providerObj is None:
+			return self.jsonResponse(request, {"error": _("Provider not found.")}, 404)
+		# other web sites can't send this content type with the browser's saved login without being allowed to
+		if not (request.getHeader(b"content-type") or b"").startswith(b"application/json"):
+			return self.jsonResponse(request, {"error": _("Invalid JSON body.")}, 400)
+		action = request.postpath[0] if request.postpath else b""
+		if action not in (b"generate", b"clear"):
+			return self.jsonResponse(request, {"error": "Unknown action"}, 404)
+		if providerObj.updating:
+			return self.busyResponse(request, providerObj)
+		if action == b"generate":
+			generateBouquets(providerObj)
+			return self.jsonResponse(request, providerToDict(providerObj), 202)
+		try:
+			providerObj.removeAllData()
+		except Exception as err:
+			print("[M3UIPTV][WebManager] error while clearing provider data:", err)
+			return self.jsonResponse(request, {"error": str(err)}, 500)
+		providerObj.web_update_result = ""
+		return self.jsonResponse(request, providerToDict(providerObj))
+
+	def busyResponse(self, request, providerObj):
+		return self.jsonResponse(request, {"error": _("%s: bouquet creation is already running") % providerObj.iptv_service_provider}, 409)
+
 	def render_DELETE(self, request):
 		providerObj = providers.get(self.scheme)
 		if providerObj is None:
 			return self.jsonResponse(request, {"error": _("Provider not found.")}, 404)
+		if providerObj.updating:  # the running update would write the bouquets again
+			return self.busyResponse(request, providerObj)
 		try:
 			providerObj.removeBouquets()
 			providerObj.removeVoDData()
@@ -523,14 +495,13 @@ class IndexResource(resource.Resource):
 	isLeaf = True
 
 	def render_GET(self, request):
-		if not checkAuth(request):
-			return requireAuth(request)
 		request.setHeader(b"Content-Type", b"text/html; charset=utf-8")
 		user_agent_options = "".join('<option value="%s">%s</option>' % (escape(key), escape(name)) for key, name, user_agent in USER_AGENT_LIST)
 		return WEB_UI_HTML.replace("Exteplayer3", PLAYER_5002).replace("<!--USER_AGENT_OPTIONS-->", user_agent_options).encode("utf-8")
 
 
 class WebManagerRoot(resource.Resource):
+	# mounted under /m3uiptv in OpenWebif
 	def __init__(self):
 		resource.Resource.__init__(self)
 		self.putChild(b"", IndexResource())
@@ -540,17 +511,14 @@ class WebManagerRoot(resource.Resource):
 		api.putChild(b"meta", MetaResource())
 		self.putChild(b"api", api)
 
-
-class WebifMount(WebManagerRoot):
-	# mounted under /m3uiptv in OpenWebif; the UI uses relative API paths so it needs the trailing slash
 	def render(self, request):
+		# the UI uses relative API paths so it needs the trailing slash
 		if request.path.rstrip(b"/") == request.path:
 			request.redirect(request.path + b"/")
 			return b""
-		return WebManagerRoot.render(self, request)
+		return resource.Resource.render(self, request)
 
 
-_site_port = None
 _webif_mounted = False
 WEBIF_MOUNT_NAME = b"m3uiptv"
 
@@ -591,7 +559,7 @@ def attachToWebif(retries=10):
 			print("[M3UIPTV][WebManager] OpenWebif not found, not mounted")
 		return
 	try:
-		root.putChild(WEBIF_MOUNT_NAME, WebifMount())
+		root.putChild(WEBIF_MOUNT_NAME, WebManagerRoot())
 		_webif_mounted = True
 		print("[M3UIPTV][WebManager] mounted in OpenWebif at /m3uiptv/")
 	except Exception as err:
@@ -599,14 +567,7 @@ def attachToWebif(retries=10):
 
 
 def startWebManager():
-	global _site_port
-	if config.plugins.m3uiptv.webmanager_webif.value:
-		attachToWebif()
-	if _site_port is not None:
-		return
-	port = config.plugins.m3uiptv.webmanager_port.value
-	site = server.Site(WebManagerRoot())
-	_site_port = reactor.listenTCP(port, site)
+	attachToWebif()
 
 
 WEB_UI_HTML = """<!doctype html>
@@ -673,7 +634,13 @@ WEB_UI_HTML = """<!doctype html>
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
   th { background: var(--surface-alt); }
   tr:hover td { background: var(--surface-hover); }
-  .actions button { margin-right: 6px; }
+  .actions { white-space: nowrap; width: 1%; }
+  .actions button { margin-right: 4px; padding: 6px; line-height: 0; vertical-align: middle; }
+  .actions button:last-child { margin-right: 0; }
+  .actions button:disabled { opacity: 0.4; cursor: default; }
+  .actions svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .status { font-size: 12px; color: var(--text-muted); }
+  .status.failed { color: var(--danger); }
   button { cursor: pointer; border: none; border-radius: 4px; padding: 6px 12px; font-size: 13px; }
   .btn-primary { background: var(--accent); color: var(--accent-text); }
   .btn-danger { background: var(--danger); color: var(--danger-text); }
@@ -902,7 +869,42 @@ function fmtBool(v) { return v ? "yes" : "no"; }
 
 function typeLabel(t) { return t === "Xtreeme" ? "Xtream Codes" : t; }
 
+var ICONS = {
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  substitutions: '<path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/>',
+  generate: '<path d="M20 11a8 8 0 0 0-14.5-4L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4L20 15"/><path d="M20 20v-5h-5"/>',
+  clear: '<path d="M9 20h11"/><path d="M5.5 16.5L4 15a2 2 0 0 1 0-2.8l8-8a2 2 0 0 1 2.8 0l4.700 4.700a2 2 0 0 1 0 2.8L12 19.200a2.800 2.800 0 0 1-4 0z"/><path d="M8.5 8.5l7 7"/>',
+  remove: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5"/><path d="M14 11v5"/>'
+};
+
+var refreshTimer = null;
+
+function iconButton(icon, title, style, action) {
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = style;
+  btn.title = title;
+  btn.setAttribute("aria-label", title);
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[icon] + "</svg>";
+  btn.onclick = action;
+  return btn;
+}
+
+function statusHtml(p) {
+  var text = "", style = "status";
+  if (p.updating) {
+    text = p.progress >= 0 ? "Fetching VoD items " + p.progress + "%" : "Generating bouquets\u2026";
+  } else if (p.update_result === "ok") {
+    text = "Bouquets generated";
+  } else if (p.update_result === "failed") {
+    text = "Bouquet generation failed";
+    style += " failed";
+  }
+  return text ? '<div class="' + style + '">' + text + "</div>" : "";
+}
+
 function loadProviders() {
+  clearTimeout(refreshTimer);
   fetch(API).then(function(r) { return r.json(); }).then(function(list) {
     var tbody = qs("#tbody");
     tbody.innerHTML = "";
@@ -914,32 +916,46 @@ function loadProviders() {
     list.forEach(function(p) {
       var tr = document.createElement("tr");
       tr.innerHTML =
-        "<td>" + escapeHtml(p.iptv_service_provider) + "</td>" +
+        "<td>" + escapeHtml(p.iptv_service_provider) + statusHtml(p) + "</td>" +
         '<td><span class="type-badge">' + escapeHtml(typeLabel(p.type)) + "</span></td>" +
         "<td style='max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>" + escapeHtml(p.url) + "</td>" +
         "<td>" + escapeHtml(p.scheme) + "</td>" +
         '<td class="actions"></td>';
       var actionsTd = tr.querySelector(".actions");
-      var editBtn = document.createElement("button");
-      editBtn.className = "btn-secondary";
-      editBtn.textContent = "Edit";
-      editBtn.onclick = function() { openEdit(p); };
-      actionsTd.appendChild(editBtn);
-      if (p.type === "M3U" || p.type === "Xtreeme") {
-        var substBtn = document.createElement("button");
-        substBtn.className = "btn-secondary";
-        substBtn.textContent = "Substitutions";
-        substBtn.onclick = function() { openSubstitutions(p); };
-        actionsTd.appendChild(substBtn);
-      }
-      var delBtn = document.createElement("button");
-      delBtn.className = "btn-danger";
-      delBtn.textContent = "Delete";
-      delBtn.onclick = function() { deleteProvider(p); };
-      actionsTd.appendChild(delBtn);
+      actionsTd.appendChild(iconButton("edit", "Edit", "btn-secondary", function() { openEdit(p); }));
+      var substBtn = iconButton("substitutions", "Substitutions", "btn-secondary", function() { openSubstitutions(p); });
+      if (p.type !== "M3U" && p.type !== "Xtreeme") substBtn.style.visibility = "hidden";  // keeps the columns of icons aligned
+      actionsTd.appendChild(substBtn);
+      var generateBtn = iconButton("generate", "Generate bouquets", "btn-primary", function() { providerAction(p, "generate"); });
+      var clearBtn = iconButton("clear", "Clear all data", "btn-secondary", function() { clearData(p); });
+      var delBtn = iconButton("remove", "Delete provider", "btn-danger", function() { deleteProvider(p); });
+      [generateBtn, clearBtn, delBtn].forEach(function(btn) {
+        btn.disabled = p.updating;
+        actionsTd.appendChild(btn);
+      });
       tbody.appendChild(tr);
     });
+    if (list.some(function(p) { return p.updating; })) {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(loadProviders, 2000);
+    }
+  }).catch(function() {
+    refreshTimer = setTimeout(loadProviders, 5000);
   });
+}
+
+function providerAction(p, action) {
+  fetch(API + "/" + encodeURIComponent(p.scheme) + "/" + action, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+    .then(function(r) {
+      if (!r.ok) return r.json().then(function(j) { alert(j.error || "Request failed"); });
+    })
+    .then(loadProviders)
+    .catch(function(err) { alert(String(err)); });
+}
+
+function clearData(p) {
+  if (!confirm('Remove the bouquets, EPG sources, picons and VoD data of "' + p.iptv_service_provider + '"? The provider itself is kept.')) return;
+  providerAction(p, "clear");
 }
 
 function escapeHtml(s) {

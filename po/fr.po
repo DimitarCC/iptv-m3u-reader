@@ -121,10 +121,6 @@ msgstr "Statut du compte"
 msgid "Add provider"
 msgstr "Ajouter un fournisseur"
 
-#: ../src/plugin.py:2443
-msgid "Additionally makes the Playlist manager reachable through the receiver's OpenWebif on port 80, at the address /m3uiptv/."
-msgstr "De plus, cela permet d'accéder au gestionnaire de playlists via OpenWebif du récepteur sur le port 80, à l'adresse /m3uiptv/."
-
 #: ../src/plugin.py:1116 ../src/plugin.py:1536
 msgid "All"
 msgstr "Tout"
@@ -149,10 +145,6 @@ msgstr "Autoriser l'affichage de l'entrée « Vidéo à la demande » dans le me
 #: ../src/plugin.py:2156
 msgid "Alphabetically"
 msgstr "Par ordre alphabétique"
-
-#: ../src/plugin.py:2443
-msgid "Also add to OpenWebif (port 80)"
-msgstr "Ajoutez également à OpenWebif (port 80)"
 
 #: ../src/plugin.py:2479
 msgid "Also requires enabling in each individual provider that is to be updated."
@@ -359,10 +351,6 @@ msgstr "Activer l'interface Web du gestionnaire de listes de lecture"
 #: ../src/plugin.py:2436
 msgid "Enable catchup/archive entries in EPG screens for period"
 msgstr "Activer les entrées « rattrapage » / « archives » dans les écrans EPG pour la période"
-
-#: ../src/plugin.py:2440
-msgid "Enables a web interface for displaying, adding, editing and deleting IPTV playlists/providers, reachable from a browser on the local network."
-msgstr "Permet d'utiliser une interface Web pour afficher, ajouter, modifier et supprimer des listes de lecture et des fournisseurs IPTV, accessible depuis un navigateur sur le réseau local."
 
 #: ../src/plugin.py:2436
 msgid "Enables possibility to return back in epg screens so to use old entries for invoke catchup/archive/timeshift."
@@ -718,10 +706,6 @@ msgstr "Appuyez sur OK pour sélectionner les catégories à ajouter à la liste
 msgid "Press OK to select which days of the week to perform the update."
 msgstr "Appuyez sur OK pour sélectionner les jours de la semaine où la mise à jour doit être effectuée."
 
-#: ../src/plugin.py:2444
-msgid "Protect the web interface with HTTP authentication using the box's own login (the same username/password used for the receiver's web interface/Telnet/FTP, usually 'root')."
-msgstr "Protégez l'interface Web à l'aide de l'authentification HTTP en utilisant les identifiants de connexion propres au boîtier (le même nom d'utilisateur et mot de passe que ceux utilisés pour l'interface Web, Telnet et FTP du récepteur, généralement « root »)."
-
 #: ../src/plugin.py:2241
 msgid "Provider TSID retrieval condition"
 msgstr "Condition de récupération du TSID du fournisseur"
@@ -763,10 +747,6 @@ msgstr "Version: %s"
 #: ../src/plugin.py:2421
 msgid "Request timeout"
 msgstr "Délai d'attente de la demande"
-
-#: ../src/plugin.py:2444
-msgid "Require authentication"
-msgstr "Exiger une authentification"
 
 #: ../src/plugin.py:2246
 msgid "Requires the scheduler to be set up in the settings screen."
@@ -1059,10 +1039,6 @@ msgstr "Serveur TVHeadend"
 msgid "TXT"
 msgstr "TXT"
 
-#: ../src/plugin.py:2442
-msgid "The TCP port on which the Playlist manager web interface will listen."
-msgstr "Le port TCP sur lequel l'interface Web du gestionnaire de listes de lecture sera à l'écoute."
-
 #: ../src/plugin.py:2209
 msgid "The URL where EPG data for this provider can be downloaded."
 msgstr "L'URL où les données EPG de ce fournisseur peuvent être téléchargées."
@@ -1299,10 +1275,6 @@ msgstr "VoD Séries: entrer les termes de recherche"
 #: ../src/plugin.py:2426
 msgid "VoD playback system"
 msgstr "Système de lecture de vidéos à la demande"
-
-#: ../src/plugin.py:2442
-msgid "Web interface listening port"
-msgstr "Port d'écoute de l'interface Web"
 
 #: ../src/plugin.py:2507
 msgid "Wednesday"
@@ -1552,3 +1524,7 @@ msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d minute"
 msgstr[1] "%d minutes"
+
+#: ../src/plugin.py:2545
+msgid "Enables a web interface for managing IPTV playlists/providers, part of the receiver's web interface at the address /m3uiptv/. Login is as set in the receiver's web interface."
+msgstr "Active une interface web de gestion des listes/fournisseurs IPTV, intégrée à l'interface web du récepteur à l'adresse /m3uiptv/. La connexion suit les réglages de l'interface web du récepteur."

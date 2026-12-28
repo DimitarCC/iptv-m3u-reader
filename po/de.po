@@ -134,10 +134,6 @@ msgstr "Konto-Status"
 msgid "Add provider"
 msgstr "Anbieter hinzufügen"
 
-#: ../src/plugin.py:2443
-msgid "Additionally makes the Playlist manager reachable through the receiver's OpenWebif on port 80, at the address /m3uiptv/."
-msgstr ""
-
 #: ../src/plugin.py:1116 ../src/plugin.py:1536
 msgid "All"
 msgstr "Alle"
@@ -163,10 +159,6 @@ msgstr "Anzeige des Menüeintrags „Video on Demand“ im Hauptmenü zulassen."
 #: ../src/plugin.py:2156
 msgid "Alphabetically"
 msgstr "Alphabetisch"
-
-#: ../src/plugin.py:2443
-msgid "Also add to OpenWebif (port 80)"
-msgstr ""
 
 #: ../src/plugin.py:2479
 msgid "Also requires enabling in each individual provider that is to be updated."
@@ -376,10 +368,6 @@ msgstr "Playlist-Manager"
 #: ../src/plugin.py:2436
 msgid "Enable catchup/archive entries in EPG screens for period"
 msgstr "Catchup- und Archiv-Einträge in den EPG-Bildschirmen für den Zeitraum aktivieren"
-
-#: ../src/plugin.py:2440
-msgid "Enables a web interface for displaying, adding, editing and deleting IPTV playlists/providers, reachable from a browser on the local network."
-msgstr ""
 
 #: ../src/plugin.py:2436
 msgid "Enables possibility to return back in epg screens so to use old entries for invoke catchup/archive/timeshift."
@@ -732,10 +720,6 @@ msgstr "Drücken Sie OK, um eine Kategorie auszuwählen"
 msgid "Press OK to select which days of the week to perform the update."
 msgstr "Drücken Sie OK, um auszuwählen, an welchen Wochentagen das Update durchgeführt wird."
 
-#: ../src/plugin.py:2444
-msgid "Protect the web interface with HTTP authentication using the box's own login (the same username/password used for the receiver's web interface/Telnet/FTP, usually 'root')."
-msgstr ""
-
 #: ../src/plugin.py:2241
 msgid "Provider TSID retrieval condition"
 msgstr "Bedingung für die Abrufung der Anbieter-TSID"
@@ -779,10 +763,6 @@ msgstr "Freigegeben: %s"
 #: ../src/plugin.py:2421
 msgid "Request timeout"
 msgstr "Anfrage-Timeout"
-
-#: ../src/plugin.py:2444
-msgid "Require authentication"
-msgstr ""
 
 #: ../src/plugin.py:2246
 msgid "Requires the scheduler to be set up in the settings screen."
@@ -1080,10 +1060,6 @@ msgstr "TVHeadend-Server"
 msgid "TXT"
 msgstr "TXT"
 
-#: ../src/plugin.py:2442
-msgid "The TCP port on which the Playlist manager web interface will listen."
-msgstr ""
-
 #: ../src/plugin.py:2209
 msgid "The URL where EPG data for this provider can be downloaded."
 msgstr "Die URL, unter der EPG-Daten für diesen Anbieter heruntergeladen werden können."
@@ -1332,11 +1308,6 @@ msgstr "VoD-Serie: Suchbegriffe eingeben"
 #, fuzzy
 msgid "VoD playback system"
 msgstr "Wiedergabesystem"
-
-#: ../src/plugin.py:2442
-#, fuzzy
-msgid "Web interface listening port"
-msgstr "Lokaler EPG-Server Listening-Port"
 
 #: ../src/plugin.py:2507
 msgid "Wednesday"
@@ -1588,3 +1559,7 @@ msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d Minute"
 msgstr[1] "%d Minuten"
+
+#: ../src/plugin.py:2545
+msgid "Enables a web interface for managing IPTV playlists/providers, part of the receiver's web interface at the address /m3uiptv/. Login is as set in the receiver's web interface."
+msgstr "Aktiviert eine Weboberfläche zur Verwaltung von IPTV-Playlisten/Anbietern als Teil der Weboberfläche des Receivers unter der Adresse /m3uiptv/. Die Anmeldung richtet sich nach den Einstellungen der Weboberfläche des Receivers."

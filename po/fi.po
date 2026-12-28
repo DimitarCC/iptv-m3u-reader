@@ -126,10 +126,6 @@ msgstr "Tilin tila"
 msgid "Add provider"
 msgstr "Lisää palveluntarjoaja"
 
-#: ../src/plugin.py:2443
-msgid "Additionally makes the Playlist manager reachable through the receiver's OpenWebif on port 80, at the address /m3uiptv/."
-msgstr ""
-
 #: ../src/plugin.py:1116 ../src/plugin.py:1536
 msgid "All"
 msgstr "Kaikki"
@@ -154,10 +150,6 @@ msgstr "Salli 'Tilaus-TV (VoD)' -valikkokohdan näyttäminen päävalikossa."
 #: ../src/plugin.py:2156
 msgid "Alphabetically"
 msgstr "Aakkosjärjestyksessä"
-
-#: ../src/plugin.py:2443
-msgid "Also add to OpenWebif (port 80)"
-msgstr ""
 
 #: ../src/plugin.py:2479
 msgid "Also requires enabling in each individual provider that is to be updated."
@@ -364,10 +356,6 @@ msgstr "Ota soittolistojen hallinnan verkkokäyttöliittymä käyttöön"
 #: ../src/plugin.py:2436
 msgid "Enable catchup/archive entries in EPG screens for period"
 msgstr "Alusta aloittamisen-/arkistomerkintöjen ajanjakso EPG-näytöissä"
-
-#: ../src/plugin.py:2440
-msgid "Enables a web interface for displaying, adding, editing and deleting IPTV playlists/providers, reachable from a browser on the local network."
-msgstr "Mahdollistaa verkkokäyttöliittymän IPTV-soittolistojen ja -palveluntarjoajien tarkasteluun, lisäämiseen, muokkaamiseen ja poistamiseen; käyttöliittymä on käytettävissä paikallisverkossa olevan selaimen kautta."
 
 #: ../src/plugin.py:2436
 msgid "Enables possibility to return back in epg screens so to use old entries for invoke catchup/archive/timeshift."
@@ -723,10 +711,6 @@ msgstr "Paina OK valitaksesi, mitkä luokat laitetaan mustalle listalle."
 msgid "Press OK to select which days of the week to perform the update."
 msgstr "Paina OK valitaksesi, minä viikonpäivinä päivitys suoritetaan."
 
-#: ../src/plugin.py:2444
-msgid "Protect the web interface with HTTP authentication using the box's own login (the same username/password used for the receiver's web interface/Telnet/FTP, usually 'root')."
-msgstr "Suojaa verkkokäyttöliittymä HTTP-todennuksella käyttäen laitteen omaa kirjautumistunnusta (sama käyttäjätunnus ja salasana kuin vastaanottimen verkkokäyttöliittymässä, Telnetissä tai FTP-yhteydessä; yleensä 'root')."
-
 #: ../src/plugin.py:2241
 msgid "Provider TSID retrieval condition"
 msgstr "Palveluntarjoajan TSID:n hakuehto"
@@ -768,10 +752,6 @@ msgstr "Julkaistu: %s"
 #: ../src/plugin.py:2421
 msgid "Request timeout"
 msgstr "Pyynnön aikakatkaisu"
-
-#: ../src/plugin.py:2444
-msgid "Require authentication"
-msgstr "Vaadi tunnistautumista"
 
 #: ../src/plugin.py:2246
 msgid "Requires the scheduler to be set up in the settings screen."
@@ -1066,10 +1046,6 @@ msgstr "TVHeadend-palvelin"
 msgid "TXT"
 msgstr "TXT"
 
-#: ../src/plugin.py:2442
-msgid "The TCP port on which the Playlist manager web interface will listen."
-msgstr "TCP-portti, jota soittolistojen hallinnan verkkokäyttöliittymä kuuntelee."
-
 #: ../src/plugin.py:2209
 msgid "The URL where EPG data for this provider can be downloaded."
 msgstr "URL-osoite, josta tämän palveluntarjoajan EPG-tiedot voidaan ladata."
@@ -1306,10 +1282,6 @@ msgstr "Tilaus-TV (VoD) sarjat: syötä hakutermit"
 #: ../src/plugin.py:2426
 msgid "VoD playback system"
 msgstr "VoD-toistojärjestelmä"
-
-#: ../src/plugin.py:2442
-msgid "Web interface listening port"
-msgstr "Verkkokäyttöliittymän kuunteluportti"
 
 #: ../src/plugin.py:2507
 msgid "Wednesday"
@@ -1559,3 +1531,7 @@ msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d minuutti"
 msgstr[1] "%d minuuttia"
+
+#: ../src/plugin.py:2545
+msgid "Enables a web interface for managing IPTV playlists/providers, part of the receiver's web interface at the address /m3uiptv/. Login is as set in the receiver's web interface."
+msgstr "Ottaa käyttöön verkkokäyttöliittymän IPTV-soittolistojen/palveluntarjoajien hallintaan osana vastaanottimen verkkokäyttöliittymää osoitteessa /m3uiptv/. Kirjautuminen määräytyy vastaanottimen verkkokäyttöliittymän asetusten mukaan."
