@@ -1393,3 +1393,195 @@ msgstr "disabilitato"
 #: ../src/plugin.py:2114
 msgid "on"
 msgstr "abilitato"
+
+#: ../src/Downloader.py:56
+#, python-format
+msgid "Download failed:\n%s"
+msgstr "Download non riuscito:\n%s"
+
+#: ../src/Downloader.py:58
+msgid "The download has been added to the task list."
+msgstr "Il download è stato aggiunto all'elenco delle attività."
+
+#: ../src/Downloader.py:59
+#, python-format
+msgid "Download \"%s\" to %s?"
+msgstr "Scaricare \"%s\" in %s?"
+
+#: ../src/Downloader.py:65
+#, python-format
+msgid "The download folder %s is not available."
+msgstr "La cartella di download %s non è disponibile."
+
+#: ../src/Downloader.py:75
+#, python-format
+msgid "Download finished, but it is shorter than the event:\n%s"
+msgstr "Download completato, ma è più breve dell'evento:\n%s"
+
+#: ../src/Downloader.py:77
+#, python-format
+msgid "Download finished:\n%s"
+msgstr "Download completato:\n%s"
+
+#: ../src/Downloader.py:83
+#, python-format
+msgid "Download failed:\n%s\n%s"
+msgstr "Download non riuscito:\n%s\n%s"
+
+#: ../src/Downloader.py:129
+#, python-format
+msgid "Download: %s"
+msgstr "Download: %s"
+
+#: ../src/Downloader.py:139
+msgid "Downloading"
+msgstr "Download in corso"
+
+#: ../src/Downloader.py:161 ../src/Downloader.py:264
+msgid "The server sent no data."
+msgstr "Il server non ha inviato dati."
+
+#: ../src/Downloader.py:172
+msgid "Only HTTP streams can be downloaded."
+msgstr "È possibile scaricare solo flussi HTTP."
+
+#: ../src/Downloader.py:177
+msgid "Cancelled upon user request"
+msgstr "Annullato su richiesta dell'utente"
+
+#: ../src/Downloader.py:182
+#, python-format
+msgid "Not enough free space in %s."
+msgstr "Spazio libero insufficiente in %s."
+
+#: ../src/Downloader.py:238
+msgid "The download was incomplete."
+msgstr "Il download è incompleto."
+
+#: ../src/Downloader.py:268
+msgid "Streams with separate audio cannot be downloaded."
+msgstr "Non è possibile scaricare flussi con audio separato."
+
+#: ../src/Downloader.py:292
+msgid "Encrypted streams cannot be downloaded."
+msgstr "Non è possibile scaricare flussi crittografati."
+
+#: ../src/Downloader.py:294
+msgid "This type of stream cannot be downloaded."
+msgstr "Non è possibile scaricare questo tipo di flusso."
+
+#: ../src/Downloader.py:306
+msgid "Live streams cannot be downloaded."
+msgstr "Non è possibile scaricare flussi in diretta."
+
+#: ../src/IPTVCatchupPlayer.py:113 ../src/IPTVCatchupPlayer.py:114
+msgid "Download catchup event"
+msgstr "Scarica evento dall'archivio"
+
+#: ../src/IPTVCatchupPlayer.py:144
+msgid "This catchup event cannot be downloaded."
+msgstr "Questo evento dell'archivio non può essere scaricato."
+
+#: ../src/IPTVCatchupPlayer.py:288
+msgid "Start catchup 1 minute back"
+msgstr "Avvia il catchup 1 minuto indietro"
+
+#: ../src/IPTVCatchupPlayer.py:398
+msgid "The event can be downloaded after it has ended."
+msgstr "L'evento potrà essere scaricato al termine."
+
+#: ../src/plugin.py:146
+msgid "Default movie location"
+msgstr "Cartella film predefinita"
+
+#: ../src/plugin.py:146
+msgid "Selected folder"
+msgstr "Cartella selezionata"
+
+#: ../src/plugin.py:151
+msgid "Highest"
+msgstr "Massima"
+
+#: ../src/plugin.py:151
+msgid "Lowest"
+msgstr "Minima"
+
+#: ../src/plugin.py:1455 ../src/plugin.py:1847
+msgid "Download"
+msgstr "Scarica"
+
+#: ../src/plugin.py:2061
+#, python-format
+msgid "%s: bouquet creation is already running"
+msgstr "%s: la creazione dei bouquet è già in corso"
+
+#: ../src/plugin.py:2201
+msgid "Use global setting"
+msgstr "Usa impostazione globale"
+
+#: ../src/plugin.py:2507
+msgid "Yes"
+msgstr "Sì"
+
+#: ../src/plugin.py:2507
+msgid "No"
+msgstr "No"
+
+#: ../src/plugin.py:2540
+msgid "Download location"
+msgstr "Posizione dei download"
+
+#: ../src/plugin.py:2540
+msgid "Where downloaded VoD items and catchup events are saved."
+msgstr "Dove vengono salvati i contenuti VoD e gli eventi d'archivio scaricati."
+
+#: ../src/plugin.py:2542
+msgid "Press OK to select the folder for downloads."
+msgstr "Premere OK per selezionare la cartella dei download."
+
+#: ../src/plugin.py:2542
+msgid "Download folder"
+msgstr "Cartella di download"
+
+#: ../src/plugin.py:2543
+msgid "Catchup download margin before event"
+msgstr "Margine prima dell'evento per il download dall'archivio"
+
+#: ../src/plugin.py:2543
+msgid "Also download this much before the event starts, in case the EPG times are not exact."
+msgstr "Scarica anche questo intervallo prima dell'inizio, nel caso gli orari EPG non siano esatti."
+
+#: ../src/plugin.py:2544
+msgid "Catchup download margin after event"
+msgstr "Margine dopo l'evento per il download dall'archivio"
+
+#: ../src/plugin.py:2544
+msgid "Also download this much after the event ends, in case the EPG times are not exact."
+msgstr "Scarica anche questo intervallo dopo la fine, nel caso gli orari EPG non siano esatti."
+
+#: ../src/plugin.py:2545
+msgid "Download quality"
+msgstr "Qualità del download"
+
+#: ../src/plugin.py:2545
+msgid "Which quality to download when a stream offers several (HLS only)."
+msgstr "Quale qualità scaricare quando un flusso ne offre diverse (solo HLS)."
+
+#: ../src/plugin.py:2546
+msgid "Show message when a download finishes"
+msgstr "Mostra un messaggio al termine di un download"
+
+#: ../src/plugin.py:2546
+msgid "Show a message when a download has finished. Failed downloads are always reported."
+msgstr "Mostra un messaggio quando un download è terminato. I download non riusciti vengono sempre segnalati."
+
+#: ../src/plugin.py:2599
+msgid "Select the download folder"
+msgstr "Seleziona la cartella di download"
+
+#: ../src/plugin.py:148
+#, python-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d minuto"
+msgstr[1] "%d minuti"

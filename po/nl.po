@@ -1360,3 +1360,195 @@ msgstr "uit"
 #: ../src/plugin.py:2114
 msgid "on"
 msgstr "aan"
+
+#: ../src/Downloader.py:56
+#, python-format
+msgid "Download failed:\n%s"
+msgstr "Downloaden mislukt:\n%s"
+
+#: ../src/Downloader.py:58
+msgid "The download has been added to the task list."
+msgstr "De download is aan de takenlijst toegevoegd."
+
+#: ../src/Downloader.py:59
+#, python-format
+msgid "Download \"%s\" to %s?"
+msgstr "\"%s\" downloaden naar %s?"
+
+#: ../src/Downloader.py:65
+#, python-format
+msgid "The download folder %s is not available."
+msgstr "De downloadmap %s is niet beschikbaar."
+
+#: ../src/Downloader.py:75
+#, python-format
+msgid "Download finished, but it is shorter than the event:\n%s"
+msgstr "Download voltooid, maar korter dan het programma:\n%s"
+
+#: ../src/Downloader.py:77
+#, python-format
+msgid "Download finished:\n%s"
+msgstr "Download voltooid:\n%s"
+
+#: ../src/Downloader.py:83
+#, python-format
+msgid "Download failed:\n%s\n%s"
+msgstr "Downloaden mislukt:\n%s\n%s"
+
+#: ../src/Downloader.py:129
+#, python-format
+msgid "Download: %s"
+msgstr "Download: %s"
+
+#: ../src/Downloader.py:139
+msgid "Downloading"
+msgstr "Bezig met downloaden"
+
+#: ../src/Downloader.py:161 ../src/Downloader.py:264
+msgid "The server sent no data."
+msgstr "De server heeft geen gegevens verzonden."
+
+#: ../src/Downloader.py:172
+msgid "Only HTTP streams can be downloaded."
+msgstr "Alleen HTTP-streams kunnen worden gedownload."
+
+#: ../src/Downloader.py:177
+msgid "Cancelled upon user request"
+msgstr "Geannuleerd op verzoek van de gebruiker"
+
+#: ../src/Downloader.py:182
+#, python-format
+msgid "Not enough free space in %s."
+msgstr "Onvoldoende vrije ruimte in %s."
+
+#: ../src/Downloader.py:238
+msgid "The download was incomplete."
+msgstr "De download was onvolledig."
+
+#: ../src/Downloader.py:268
+msgid "Streams with separate audio cannot be downloaded."
+msgstr "Streams met apart audiospoor kunnen niet worden gedownload."
+
+#: ../src/Downloader.py:292
+msgid "Encrypted streams cannot be downloaded."
+msgstr "Versleutelde streams kunnen niet worden gedownload."
+
+#: ../src/Downloader.py:294
+msgid "This type of stream cannot be downloaded."
+msgstr "Dit type stream kan niet worden gedownload."
+
+#: ../src/Downloader.py:306
+msgid "Live streams cannot be downloaded."
+msgstr "Livestreams kunnen niet worden gedownload."
+
+#: ../src/IPTVCatchupPlayer.py:113 ../src/IPTVCatchupPlayer.py:114
+msgid "Download catchup event"
+msgstr "Catch-up-programma downloaden"
+
+#: ../src/IPTVCatchupPlayer.py:144
+msgid "This catchup event cannot be downloaded."
+msgstr "Dit catch-up-programma kan niet worden gedownload."
+
+#: ../src/IPTVCatchupPlayer.py:288
+msgid "Start catchup 1 minute back"
+msgstr "Catch-up 1 minuut terug starten"
+
+#: ../src/IPTVCatchupPlayer.py:398
+msgid "The event can be downloaded after it has ended."
+msgstr "Het programma kan worden gedownload nadat het is afgelopen."
+
+#: ../src/plugin.py:146
+msgid "Default movie location"
+msgstr "Standaard filmlocatie"
+
+#: ../src/plugin.py:146
+msgid "Selected folder"
+msgstr "Gekozen map"
+
+#: ../src/plugin.py:151
+msgid "Highest"
+msgstr "Hoogste"
+
+#: ../src/plugin.py:151
+msgid "Lowest"
+msgstr "Laagste"
+
+#: ../src/plugin.py:1455 ../src/plugin.py:1847
+msgid "Download"
+msgstr "Downloaden"
+
+#: ../src/plugin.py:2061
+#, python-format
+msgid "%s: bouquet creation is already running"
+msgstr "%s: het aanmaken van boeketten is al bezig"
+
+#: ../src/plugin.py:2201
+msgid "Use global setting"
+msgstr "Algemene instelling gebruiken"
+
+#: ../src/plugin.py:2507
+msgid "Yes"
+msgstr "Ja"
+
+#: ../src/plugin.py:2507
+msgid "No"
+msgstr "Nee"
+
+#: ../src/plugin.py:2540
+msgid "Download location"
+msgstr "Downloadlocatie"
+
+#: ../src/plugin.py:2540
+msgid "Where downloaded VoD items and catchup events are saved."
+msgstr "Waar gedownloade VoD-items en catch-up-programma's worden opgeslagen."
+
+#: ../src/plugin.py:2542
+msgid "Press OK to select the folder for downloads."
+msgstr "Druk op OK om de map voor downloads te kiezen."
+
+#: ../src/plugin.py:2542
+msgid "Download folder"
+msgstr "Downloadmap"
+
+#: ../src/plugin.py:2543
+msgid "Catchup download margin before event"
+msgstr "Marge vóór het programma bij catch-up-downloads"
+
+#: ../src/plugin.py:2543
+msgid "Also download this much before the event starts, in case the EPG times are not exact."
+msgstr "Ook zoveel vóór het begin downloaden, voor als de EPG-tijden niet exact zijn."
+
+#: ../src/plugin.py:2544
+msgid "Catchup download margin after event"
+msgstr "Marge na het programma bij catch-up-downloads"
+
+#: ../src/plugin.py:2544
+msgid "Also download this much after the event ends, in case the EPG times are not exact."
+msgstr "Ook zoveel na het einde downloaden, voor als de EPG-tijden niet exact zijn."
+
+#: ../src/plugin.py:2545
+msgid "Download quality"
+msgstr "Downloadkwaliteit"
+
+#: ../src/plugin.py:2545
+msgid "Which quality to download when a stream offers several (HLS only)."
+msgstr "Welke kwaliteit wordt gedownload als een stream er meerdere biedt (alleen HLS)."
+
+#: ../src/plugin.py:2546
+msgid "Show message when a download finishes"
+msgstr "Melding tonen als een download klaar is"
+
+#: ../src/plugin.py:2546
+msgid "Show a message when a download has finished. Failed downloads are always reported."
+msgstr "Toont een melding als een download klaar is. Mislukte downloads worden altijd gemeld."
+
+#: ../src/plugin.py:2599
+msgid "Select the download folder"
+msgstr "Kies de downloadmap"
+
+#: ../src/plugin.py:148
+#, python-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d minuut"
+msgstr[1] "%d minuten"

@@ -20,7 +20,8 @@ from Tools import Notifications
 from .IPTVProcessor import constructCatchUpUrl
 from .Variables import HISILICON_4097
 from .IPTVProviders import processService as processIPTVService
-from time import time
+from .Downloader import confirmDownload
+from time import localtime, strftime, time
 import datetime
 import re
 
@@ -73,6 +74,8 @@ def injectCatchupInEPG():
 			__init_pli_orig__(self, *args, **kwargs)
 		EPGList.__init__ = __init_pli_new__
 
+	injectDownloadInEPG()
+
 	if GraphMultiEPG:
 		__old_GraphMultiEPG_init__ = GraphMultiEPG.__init__
 
@@ -85,6 +88,86 @@ def injectCatchupInEPG():
 			}, -2)
 
 		GraphMultiEPG.__init__ = __new_GraphMultiEPG_init__
+
+
+def injectDownloadInEPG():
+	try:  # the base class of all the EPG screens
+		from Screens.EpgSelectionBase import EPGSelectionBase as EPGBase
+	except ImportError:
+		EPGBase = EPGSelection
+
+	for screen in (EPGBase, GraphMultiEPG):
+		if screen and not screen.__dict__.get("_m3uiptv_download_injected"):
+			screen._m3uiptv_download_injected = True
+			injectDownloadActions(screen)
+
+
+def injectDownloadActions(screen):
+	__old_init__ = screen.__init__
+
+	def __new_init__(self, *args, **kwargs):
+		__old_init__(self, *args, **kwargs)
+		# above the timer actions, which still get the key when there is nothing to download
+		self["M3UIPTVDownloadActions"] = HelpableActionMap(self, "InfobarInstantRecord",
+		{
+			"ShortRecord": (boundFunction(downloadEPGEntry, self), _("Download catchup event")),
+			"LongRecord": (boundFunction(downloadEPGEntry, self), _("Download catchup event")),
+		}, -2)
+
+	screen.__init__ = __new_init__
+
+
+def downloadEPGEntry(screen):
+	# Returns 0 when not applicable so the key falls through to the default action.
+	current = screen["list"].getCurrent()
+	event, service = current[:2] if current else (None, None)
+	if not event or not service or "catchupdays=" not in service.toString():
+		return 0
+	match = re.search(r"catchupdays=(\d+)", service.toString())
+	now = time()
+	stime = event.getBeginTime()
+	etime = stime + event.getDuration()
+	if not match or etime > now or now - stime > datetime.timedelta(days=int(match.group(1))).total_seconds():
+		return 0
+
+	start, end = downloadRange(stime, etime)
+
+	def getUrl():
+		sref = processIPTVService(service, None, event)[0].toString()
+		url = sref.split(":")[10]
+		orig_sref = service.toString()
+
+		def build():
+			return catchupDownloadUrl(sref, orig_sref, url, start, end)
+
+		if not build():
+			raise Exception(_("This catchup event cannot be downloaded."))
+		return build
+
+	confirmDownload(screen.session, getUrl, downloadTitle(event, stime), end - start)
+	return 1
+
+
+def downloadRange(stime, etime):
+	# the event times with the configured margins, but not beyond what has been broadcast
+	start = stime - config.plugins.m3uiptv.download_margin_before.value * 60
+	end = max(etime, min(etime + config.plugins.m3uiptv.download_margin_after.value * 60, int(time())))
+	return start, end
+
+
+def downloadTitle(event, stime):
+	return "%s - %s" % (event.getEventName(), strftime("%Y-%m-%d %H%M", localtime(stime)))
+
+
+def catchupDownloadUrl(sref, orig_sref, url, stime, etime):
+	# sref is the resolved reference and url its URL. Returns None when the catch-up type gives no archive URL of
+	# its own (e.g. Stalker), as downloading the URL would record the live stream.
+	source = sref if "catchuptype=" in sref else orig_sref  # a "catchup-source" URL has no catch-up type of its own
+	result = constructCatchUpUrl(source, url, stime, etime, etime - stime)
+	archive = result.partition("#")[0].replace("%3a", ":")
+	if not archive.startswith(("http://", "https://")) or archive == url.partition("#")[0].replace("%3a", ":"):
+		return None
+	return result
 
 
 def injectCatchupIconGMEPG(res, obj, service, service_name, events, picon, serviceref):
@@ -301,6 +384,20 @@ class CatchupPlayer(MoviePlayer):
 		self["SeekActions"].setEnabled(True)
 		if self.catchup_ref_type == 1:
 			self.__evServiceStart()
+
+	def instantRecord(self, serviceRef=None):
+		# Record downloads the whole event being played.
+		start, end = downloadRange(self.start_orig, self.end_orig)
+
+		def build():
+			return catchupDownloadUrl(self.sref_ret, self.orig_sref, self.orig_url, start, end)
+
+		if not self.event or not build():
+			MoviePlayer.instantRecord(self, serviceRef)
+		elif self.end_orig > time():
+			self.session.open(MessageBox, _("The event can be downloaded after it has ended."), MessageBox.TYPE_INFO, timeout=5)
+		else:
+			confirmDownload(self.session, lambda: build, downloadTitle(self.event, self.start_orig), end - start)
 
 	def setProgress(self, pos):
 		r = self.duration - pos

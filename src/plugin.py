@@ -22,6 +22,7 @@ from .VODProvider import VODProvider
 from .IPTVProviders import providers, processService as processIPTVService
 from .WebManager import startWebManager
 from .VodPager import VodPager, EagerPager
+from .Downloader import confirmDownload
 from .IPTVCatchupPlayer import injectCatchupInEPG, injectCatchupInInfoBar, ServiceRestorer
 from .epgimport_helper import overwriteEPGImportEPGSourceInit
 from .Variables import SERVICEAPP_AVAILABLE, EXTEPLAYER3_AVAILABLE, PLAYER_4097, PLAYER_5002, PROVIDER_FOLDER, USER_IPTV_PROVIDERS_FILE, USER_IPTV_PROVIDER_SUBSTITUTIONS_FILE, CATCHUP_DEFAULT, CATCHUP_APPEND, CATCHUP_SHIFT, CATCHUP_XTREME, CATCHUP_XTREME_60, CATCHUP_STALKER, CATCHUP_FLUSSONIC, CATCHUP_VOD, REQUEST_USER_AGENT, USER_AGENT_LIST, USER_IPTV_MOVIE_CATEGORIES_FILE
@@ -30,6 +31,7 @@ from Screens.InfoBar import InfoBar, MoviePlayer
 from Screens.InfoBarGenerics import streamrelay
 from Screens.PictureInPicture import PictureInPicture
 from Screens.Setup import Setup
+from Screens.LocationBox import LocationBox
 from Screens.Menu import Menu
 from Screens.MessageBox import MessageBox
 from Screens.TextBox import TextBox
@@ -141,6 +143,13 @@ vod_play_system_choices = [("4097", PLAYER_4097)]
 if EXTEPLAYER3_AVAILABLE:
 	vod_play_system_choices.append(("5002", PLAYER_5002))
 config.plugins.m3uiptv.vod_play_system = ConfigSelection(default="4097", choices=vod_play_system_choices)
+config.plugins.m3uiptv.download_location = ConfigSelection(default="movie", choices=[("movie", _("Default movie location")), ("custom", _("Selected folder"))])
+config.plugins.m3uiptv.download_folder = ConfigText(default="/media/hdd/movie/", fixed_size=False)
+choicelistmargin = [(i, ngettext("%d minute", "%d minutes", i) % i) for i in [0, 1, 2, 3, 5, 10, 15, 20, 30]]  # noqa: F821
+config.plugins.m3uiptv.download_margin_before = ConfigSelection(default=0, choices=choicelistmargin)
+config.plugins.m3uiptv.download_margin_after = ConfigSelection(default=0, choices=choicelistmargin)
+config.plugins.m3uiptv.download_quality = ConfigSelection(default="highest", choices=[("highest", _("Highest")), ("lowest", _("Lowest"))])
+config.plugins.m3uiptv.download_notify = ConfigYesNo(default=True)
 
 # for AutoScheduleTimer
 config.plugins.m3uiptv.schedule = ConfigYesNo(default=False)
@@ -1155,7 +1164,7 @@ class M3UIPTVVoDSeries(Screen, StatusIcon):
 		self["key_red"] = StaticText(_("Cancel"))
 		self["key_green"] = StaticText(_("Search"))
 		self["key_yellow"] = StaticText()
-		# self["key_blue"] = StaticText()
+		self["key_blue"] = StaticText()
 
 		self["actions"] = ActionMap(["M3UIPTVConfigActions", "M3UIPTVPlayActions"],
 			{
@@ -1163,7 +1172,7 @@ class M3UIPTVVoDSeries(Screen, StatusIcon):
 				"save": self.keySearch,  # KEY_GREEN
 				"ok": self.keySelect,
 				"yellow": self.mdb,
-				# "blue": self.blue,
+				"blue": self.keyDownload,
 				"play": self.key_play,
 				"menu": self.closeRecursive,
 			}, -1)  # noqa: E123
@@ -1443,6 +1452,7 @@ class M3UIPTVVoDSeries(Screen, StatusIcon):
 			self["description"].text = _("Press OK to select a series")
 			self["list"].setList(self.pagerRows())
 		self["key_yellow"].text = self.mdbText()
+		self["key_blue"].text = _("Download") if self.mode == self.MODE_EPISODE and self.episodes else ""
 
 	def pagerRows(self):
 		rows = [self.insertIcon(x) for x in self.pager.items]
@@ -1461,11 +1471,19 @@ class M3UIPTVVoDSeries(Screen, StatusIcon):
 		url, series, _has_series = self.getEpisodeSeries(current)
 		return eServiceReference("%s:0:1:%x:1009:1:CCCC0000:0:0:0:%s:%s" % (config.plugins.m3uiptv.vod_play_system.value, int(current[6]) + (10000 * series), url.replace(":", "%3a"), current[1]))
 
-	def getPlayRef(self, current):
+	def getPlayUrl(self, current):
 		url, series, has_series = self.getEpisodeSeries(current)
 		if has_series:
 			url = current[4].getVoDPlayUrl(url, series=series)
+		return url, series
+
+	def getPlayRef(self, current):
+		url, series = self.getPlayUrl(current)
 		return eServiceReference("%s:0:1:%x:1009:1:CCCC0000:0:0:0:%s:%s" % (config.plugins.m3uiptv.vod_play_system.value, int(current[6]) + (10000 * series), url.replace(":", "%3a"), current[1]))
+
+	def keyDownload(self):
+		if self.mode == self.MODE_EPISODE and (current := self["list"].getCurrent()):
+			confirmDownload(self.session, lambda current=current: self.getPlayUrl(current)[0], "%s - %s" % (self.seriesName, current[1]))
 
 	def playMovie(self):
 		if current := self["list"].getCurrent():
@@ -1568,7 +1586,7 @@ class M3UIPTVVoDMovies(Screen, StatusIcon):
 		self["key_red"] = StaticText(_("Cancel"))
 		self["key_green"] = StaticText(_("Search"))
 		self["key_yellow"] = StaticText()
-		# self["key_blue"] = StaticText()
+		self["key_blue"] = StaticText()
 
 		self["actions"] = ActionMap(["M3UIPTVConfigActions", "M3UIPTVPlayActions"],
 			{
@@ -1576,7 +1594,7 @@ class M3UIPTVVoDMovies(Screen, StatusIcon):
 				"save": self.keySearch,  # KEY_GREEN
 				"ok": self.keySelect,
 				"yellow": self.mdb,
-				# "blue": self.blue,
+				"blue": self.keyDownload,
 				"play": self.key_play,
 				"menu": self.closeRecursive,
 			}, -1)  # noqa: E123
@@ -1826,6 +1844,7 @@ class M3UIPTVVoDMovies(Screen, StatusIcon):
 			self["description"].text = _("Press OK to play selected movie")
 			self["list"].setList(self.pagerRows())
 		self["key_yellow"].text = self.mdbText()
+		self["key_blue"].text = _("Download") if self.mode in (self.MODE_MOVIE, self.MODE_SEARCH) and self.pager.items else ""
 
 	def pagerRows(self):
 		rows = [self.insertIcon((movie, movie.name)) for movie in self.pager.items]
@@ -1837,8 +1856,11 @@ class M3UIPTVVoDMovies(Screen, StatusIcon):
 		but keeps the raw/unresolved url instead of resolving the real play URL via getVoDPlayUrl()."""
 		return eServiceReference("%s:0:1:%x:1009:1:CCCC0000:0:0:0:%s:%s" % (config.plugins.m3uiptv.vod_play_system.value, current[0].id, current[0].url.replace(":", "%3a"), current[0].name))
 
+	def getPlayUrl(self, current):
+		return current[0].providerObj.getVoDPlayUrl(current[0].url, current[0].id)
+
 	def getPlayRef(self, current):
-		url = current[0].providerObj.getVoDPlayUrl(current[0].url, current[0].id)
+		url = self.getPlayUrl(current)
 		return eServiceReference("%s:0:1:%x:1009:1:CCCC0000:0:0:0:%s:%s" % (config.plugins.m3uiptv.vod_play_system.value, current[0].id, url.replace(":", "%3a"), current[0].name))
 
 	def playMovie(self):
@@ -1853,6 +1875,10 @@ class M3UIPTVVoDMovies(Screen, StatusIcon):
 				resumeKey = self.getResumeKeyRef(current).toString()
 				ref = self.getPlayRef(current)
 				self.session.openWithCallback(self.buildList, VoDMoviePlayer, ref, slist=infobar.servicelist, lastservice=LastService, resumeKey=resumeKey)
+
+	def keyDownload(self):
+		if self.mode in (self.MODE_MOVIE, self.MODE_SEARCH) and (current := self["list"].getCurrent()) and current[0] is not None:
+			confirmDownload(self.session, lambda current=current: self.getPlayUrl(current), current[0].name)
 
 	def keyCancel(self):
 		lastmode, lastindex = self.popStack()
@@ -2511,6 +2537,14 @@ class IPTVPluginConfig(Setup):
 		configlist.append((_("Catchup/Archive EOF timeout"), config.plugins.m3uiptv.catchup_eof_timeout, _("Timeout in seconds for the catchup/archive playback eof timeout to be delayed.")))
 		configlist.append((_("Local EPG server listening port") + " *", config.plugins.m3uiptv.epg_loc_port, _("A local port for the EPG server. Mainly used for Stalker portals due to lack of persistent EPG.")))
 		configlist.append(("---",))
+		configlist.append((_("Download location"), config.plugins.m3uiptv.download_location, _("Where downloaded VoD items and catchup events are saved.")))
+		if config.plugins.m3uiptv.download_location.value == "custom":
+			configlist.append(("  " + _("Download folder"), config.plugins.m3uiptv.download_folder, _("Press OK to select the folder for downloads.")))
+		configlist.append((_("Catchup download margin before event"), config.plugins.m3uiptv.download_margin_before, _("Also download this much before the event starts, in case the EPG times are not exact.")))
+		configlist.append((_("Catchup download margin after event"), config.plugins.m3uiptv.download_margin_after, _("Also download this much after the event ends, in case the EPG times are not exact.")))
+		configlist.append((_("Download quality"), config.plugins.m3uiptv.download_quality, _("Which quality to download when a stream offers several (HLS only).")))
+		configlist.append((_("Show message when a download finishes"), config.plugins.m3uiptv.download_notify, _("Show a message when a download has finished. Failed downloads are always reported.")))
+		configlist.append(("---",))
 		configlist.append((_("Enable Playlist manager web interface") + " *", config.plugins.m3uiptv.webmanager_enabled, _("Enables a web interface for displaying, adding, editing and deleting IPTV playlists/providers, reachable from a browser on the local network.")))
 		if config.plugins.m3uiptv.webmanager_enabled.value:
 			configlist.append((_("Web interface listening port") + " *", config.plugins.m3uiptv.webmanager_port, _("The TCP port on which the Playlist manager web interface will listen.")))
@@ -2560,8 +2594,16 @@ class IPTVPluginConfig(Setup):
 		current = self["config"].getCurrent()
 		if current and len(current) > 1 and current[1] is self.dayscreen:
 			self.session.open(DaysScreen)
+		elif current and len(current) > 1 and current[1] is config.plugins.m3uiptv.download_folder:
+			folder = config.plugins.m3uiptv.download_folder.value
+			self.session.openWithCallback(self.folderSelected, LocationBox, text=_("Select the download folder"), currDir=path.join(folder, "") if path.isdir(folder) else None)
 		else:
 			Setup.keySelect(self)
+
+	def folderSelected(self, folder):
+		if folder:
+			config.plugins.m3uiptv.download_folder.value = folder
+			self["config"].invalidateCurrent()
 
 	def updateSchedule(self):
 		if autoScheduleTimer is not None:

@@ -1377,3 +1377,196 @@ msgstr "викл"
 #: ../src/plugin.py:2114
 msgid "on"
 msgstr "вкл"
+
+#: ../src/Downloader.py:56
+#, python-format
+msgid "Download failed:\n%s"
+msgstr "Помилка завантаження:\n%s"
+
+#: ../src/Downloader.py:58
+msgid "The download has been added to the task list."
+msgstr "Завантаження додано до списку завдань."
+
+#: ../src/Downloader.py:59
+#, python-format
+msgid "Download \"%s\" to %s?"
+msgstr "Завантажити \"%s\" до %s?"
+
+#: ../src/Downloader.py:65
+#, python-format
+msgid "The download folder %s is not available."
+msgstr "Тека завантажень %s недоступна."
+
+#: ../src/Downloader.py:75
+#, python-format
+msgid "Download finished, but it is shorter than the event:\n%s"
+msgstr "Завантаження завершено, але воно коротше за передачу:\n%s"
+
+#: ../src/Downloader.py:77
+#, python-format
+msgid "Download finished:\n%s"
+msgstr "Завантаження завершено:\n%s"
+
+#: ../src/Downloader.py:83
+#, python-format
+msgid "Download failed:\n%s\n%s"
+msgstr "Помилка завантаження:\n%s\n%s"
+
+#: ../src/Downloader.py:129
+#, python-format
+msgid "Download: %s"
+msgstr "Завантаження: %s"
+
+#: ../src/Downloader.py:139
+msgid "Downloading"
+msgstr "Триває завантаження"
+
+#: ../src/Downloader.py:161 ../src/Downloader.py:264
+msgid "The server sent no data."
+msgstr "Сервер не надіслав даних."
+
+#: ../src/Downloader.py:172
+msgid "Only HTTP streams can be downloaded."
+msgstr "Завантажувати можна лише HTTP-потоки."
+
+#: ../src/Downloader.py:177
+msgid "Cancelled upon user request"
+msgstr "Скасовано користувачем"
+
+#: ../src/Downloader.py:182
+#, python-format
+msgid "Not enough free space in %s."
+msgstr "Недостатньо вільного місця в %s."
+
+#: ../src/Downloader.py:238
+msgid "The download was incomplete."
+msgstr "Завантаження неповне."
+
+#: ../src/Downloader.py:268
+msgid "Streams with separate audio cannot be downloaded."
+msgstr "Потоки з окремою звуковою доріжкою не можна завантажити."
+
+#: ../src/Downloader.py:292
+msgid "Encrypted streams cannot be downloaded."
+msgstr "Зашифровані потоки не можна завантажити."
+
+#: ../src/Downloader.py:294
+msgid "This type of stream cannot be downloaded."
+msgstr "Цей тип потоку не можна завантажити."
+
+#: ../src/Downloader.py:306
+msgid "Live streams cannot be downloaded."
+msgstr "Прямі трансляції не можна завантажити."
+
+#: ../src/IPTVCatchupPlayer.py:113 ../src/IPTVCatchupPlayer.py:114
+msgid "Download catchup event"
+msgstr "Завантажити передачу з архіву"
+
+#: ../src/IPTVCatchupPlayer.py:144
+msgid "This catchup event cannot be downloaded."
+msgstr "Цю передачу з архіву не можна завантажити."
+
+#: ../src/IPTVCatchupPlayer.py:288
+msgid "Start catchup 1 minute back"
+msgstr "Запустити архів на 1 хвилину назад"
+
+#: ../src/IPTVCatchupPlayer.py:398
+msgid "The event can be downloaded after it has ended."
+msgstr "Передачу можна завантажити після її завершення."
+
+#: ../src/plugin.py:146
+msgid "Default movie location"
+msgstr "Тека для записів за замовчуванням"
+
+#: ../src/plugin.py:146
+msgid "Selected folder"
+msgstr "Вибрана тека"
+
+#: ../src/plugin.py:151
+msgid "Highest"
+msgstr "Найвища"
+
+#: ../src/plugin.py:151
+msgid "Lowest"
+msgstr "Найнижча"
+
+#: ../src/plugin.py:1455 ../src/plugin.py:1847
+msgid "Download"
+msgstr "Завантажити"
+
+#: ../src/plugin.py:2061
+#, python-format
+msgid "%s: bouquet creation is already running"
+msgstr "%s: створення букетів уже виконується"
+
+#: ../src/plugin.py:2201
+msgid "Use global setting"
+msgstr "Використовувати загальне налаштування"
+
+#: ../src/plugin.py:2507
+msgid "Yes"
+msgstr "Так"
+
+#: ../src/plugin.py:2507
+msgid "No"
+msgstr "Ні"
+
+#: ../src/plugin.py:2540
+msgid "Download location"
+msgstr "Місце завантаження"
+
+#: ../src/plugin.py:2540
+msgid "Where downloaded VoD items and catchup events are saved."
+msgstr "Куди зберігаються завантажені VoD та передачі з архіву."
+
+#: ../src/plugin.py:2542
+msgid "Press OK to select the folder for downloads."
+msgstr "Натисніть OK, щоб вибрати теку для завантажень."
+
+#: ../src/plugin.py:2542
+msgid "Download folder"
+msgstr "Тека завантажень"
+
+#: ../src/plugin.py:2543
+msgid "Catchup download margin before event"
+msgstr "Запас перед передачею під час завантаження з архіву"
+
+#: ../src/plugin.py:2543
+msgid "Also download this much before the event starts, in case the EPG times are not exact."
+msgstr "Завантажувати також цей час до початку, якщо час в EPG неточний."
+
+#: ../src/plugin.py:2544
+msgid "Catchup download margin after event"
+msgstr "Запас після передачі під час завантаження з архіву"
+
+#: ../src/plugin.py:2544
+msgid "Also download this much after the event ends, in case the EPG times are not exact."
+msgstr "Завантажувати також цей час після завершення, якщо час в EPG неточний."
+
+#: ../src/plugin.py:2545
+msgid "Download quality"
+msgstr "Якість завантаження"
+
+#: ../src/plugin.py:2545
+msgid "Which quality to download when a stream offers several (HLS only)."
+msgstr "Яку якість завантажувати, якщо потік пропонує кілька (лише HLS)."
+
+#: ../src/plugin.py:2546
+msgid "Show message when a download finishes"
+msgstr "Показувати повідомлення про завершення завантаження"
+
+#: ../src/plugin.py:2546
+msgid "Show a message when a download has finished. Failed downloads are always reported."
+msgstr "Показує повідомлення після завершення завантаження. Про помилки завантаження повідомляється завжди."
+
+#: ../src/plugin.py:2599
+msgid "Select the download folder"
+msgstr "Виберіть теку завантажень"
+
+#: ../src/plugin.py:148
+#, python-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d хвилина"
+msgstr[1] "%d хвилини"
+msgstr[2] "%d хвилин"
